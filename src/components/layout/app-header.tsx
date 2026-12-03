@@ -3,7 +3,7 @@
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { Button } from "@/components/ui/button";
 import type { NavItem } from "@/lib/routes";
@@ -12,10 +12,15 @@ import { cn } from "@/lib/utils";
 export function AppHeader({ items, account }: { items: NavItem[]; account: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   return (
     <header
       className="flex flex-wrap items-center gap-x-2 gap-y-3 rounded-2xl bg-card/70 p-3 shadow-sm ring-1 ring-border backdrop-blur"
-      onKeyDown={(event) => event.key === "Escape" && setOpen(false)}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !open) return;
+        setOpen(false);
+        menuButton.current?.focus();
+      }}
     >
       <Link
         href="/checkin"
@@ -26,6 +31,7 @@ export function AppHeader({ items, account }: { items: NavItem[]; account: React
         Connection
       </Link>
       <Button
+        ref={menuButton}
         type="button"
         variant="ghost"
         size="sm"
