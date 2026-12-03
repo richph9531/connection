@@ -15,8 +15,8 @@ export function AppNav({ items }: { items: NavItem[] }) {
           href={item.href}
           aria-current={pathname.startsWith(item.href) ? "page" : undefined}
           className={cn(
-            "whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted",
-            pathname.startsWith(item.href) && "bg-muted text-foreground",
+            "whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary",
+            pathname.startsWith(item.href) && "bg-primary text-primary-foreground hover:bg-primary",
           )}
         >
           {item.label}
