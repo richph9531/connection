@@ -43,15 +43,6 @@ export function AppHeader({ items, account }: { items: NavItem[]; account: React
         {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         Menu
       </Button>
-      <div
-        className={cn(
-          "order-4 w-full min-w-0 items-center justify-between gap-2 border-t pt-3 text-sm text-muted-foreground",
-          "sm:order-2 sm:ml-auto sm:flex sm:w-auto sm:border-0 sm:pt-0",
-          open ? "flex" : "hidden",
-        )}
-      >
-        {account}
-      </div>
       <nav
         id="main-menu"
         aria-label="Main"
@@ -72,6 +63,15 @@ export function AppHeader({ items, account }: { items: NavItem[]; account: React
           </Link>
         ))}
       </nav>
+      <div
+        className={cn(
+          "order-4 w-full min-w-0 items-center justify-between gap-2 border-t pt-3 text-sm text-muted-foreground",
+          "sm:order-2 sm:ml-auto sm:flex sm:w-auto sm:border-0 sm:pt-0",
+          open ? "flex" : "hidden",
+        )}
+      >
+        {account}
+      </div>
     </header>
   );
 }
