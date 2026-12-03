@@ -32,7 +32,7 @@ test("onboarding keeps the chosen date and time zone when the name is taken", as
   await other.close();
 
   await startJoining(page);
-  await page.getByLabel("Display name").fill(displayName);
+  await page.getByLabel("Display name").fill(displayName.toUpperCase());
   await page.getByLabel("When did your current recovery start?").fill("2026-01-15");
   await page.getByLabel("Your time zone").selectOption("Africa/Johannesburg");
   await page.getByRole("button", { name: "Continue" }).click();

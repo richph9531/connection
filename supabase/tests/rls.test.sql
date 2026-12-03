@@ -1,7 +1,7 @@
 -- Row level security tests. Run with: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(28);
+select plan(29);
 
 -- Helpers to act as a given user.
 create or replace function pg_temp.login_as(uid uuid) returns void language sql as $$
@@ -39,6 +39,7 @@ select is(public.check_invite('TEST-DEL'), false, 'deleting a member does not re
 update public.profiles set display_name = 'Alice', recovery_start_date = current_date - 10 where id = '00000000-0000-0000-0000-00000000000a';
 update public.profiles set display_name = 'Bob', recovery_start_date = current_date - 3 where id = '00000000-0000-0000-0000-00000000000b';
 update public.profiles set display_name = 'Mod', role = 'moderator' where id = '00000000-0000-0000-0000-00000000000c';
+select throws_ok($$ update public.profiles set display_name = 'ALICE' where id = '00000000-0000-0000-0000-00000000000b' $$, '23505', null, 'display names are unique regardless of capital letters');
 
 insert into public.check_ins (user_id, date, clean, mood, urge_level, note) values
   ('00000000-0000-0000-0000-00000000000a', current_date, true, 4, 2, 'alice secret note');

@@ -21,7 +21,7 @@ Language: English. Works well on phones (most members will use it on mobile).
 ### F0. Accounts (invite-only)
 - Sign up only with a valid invite code (single-use, expires after 14 days).
 - Login with an email magic link (no passwords to remember or leak).
-- On first login: choose a unique display name, set your recovery start date, and pick a timezone.
+- On first login: choose a unique display name (capital letters don't count, so "Sam" and "sam" are the same name), set your recovery start date, and pick a timezone.
 
 ### F1. Daily check-in
 - One check-in per day, editable that day. Fields:
@@ -69,7 +69,7 @@ Language: English. Works well on phones (most members will use it on mobile).
 - Tests: Vitest (unit), Playwright (end-to-end). CI: GitHub Actions (lint, typecheck, tests).
 
 ## Data model (created in the foundation ticket)
-- `profiles` (id = auth user id, display_name unique, role, recovery_start_date, longest_streak, timezone, created_at)
+- `profiles` (id = auth user id, display_name unique ignoring case, role, recovery_start_date, longest_streak, timezone, created_at)
 - `invites` (code, created_by, used_by, used_at, expires_at)
 - `check_ins` (id, user_id, date, clean, mood, urge_level, triggers[], note, share_with_partner; unique(user_id, date))
 - `posts` (id, author_id, body, milestone_days nullable, created_at, removed_at, removed_by)
