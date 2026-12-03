@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { joinAsNewMember, startJoining, uniqueEmail } from "./helpers";
+import { getMagicLink, joinAsNewMember, startJoining, uniqueEmail } from "./helpers";
 
 test("public pages are reachable and protected pages redirect to login", async ({ page }) => {
   await page.goto("/");
@@ -24,6 +24,25 @@ test("a new member can join with an invite, onboard and log out", async ({ page 
   await expect(page.getByRole("link", { name: "Moderation" })).toHaveCount(0);
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/127\.0\.0\.1:3000\/$/);
+});
+
+test("a login link works in a different browser from the one that asked for it", async ({ browser, page }) => {
+  const { email, displayName } = await joinAsNewMember(page);
+  await page.getByRole("button", { name: "Log out" }).click();
+  await fetch(`${process.env.MAILPIT_URL ?? "http://127.0.0.1:54324"}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`, {
+    method: "DELETE",
+  });
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Email me a login link" }).click();
+  await expect(page.getByRole("status")).toContainText("Check your email");
+
+  const otherBrowser = await browser.newContext();
+  const other = await otherBrowser.newPage();
+  await other.goto(await getMagicLink(email));
+  await expect(other).toHaveURL(/\/checkin/);
+  await expect(other.getByTestId("display-name")).toHaveText(displayName);
+  await otherBrowser.close();
 });
 
 test("onboarding keeps the chosen date and time zone when the name is taken", async ({ browser, page }) => {

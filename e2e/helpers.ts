@@ -25,7 +25,7 @@ export async function getMagicLink(email: string): Promise<string> {
         const { messages } = (await search.json()) as { messages: { ID: string }[] };
         if (!messages?.length) return false;
         const message = await (await fetch(`${MAILPIT_URL}/api/v1/message/${messages[0].ID}`)).json();
-        link = (message.Text as string).match(/https?:\/\/\S+verify\S+/)?.[0];
+        link = (message.Text as string).match(/https?:\/\/\S+\/auth\/confirm\S+/)?.[0];
         return Boolean(link);
       },
       { timeout: 15_000 },
