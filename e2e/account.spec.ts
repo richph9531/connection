@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { countMemberRows, seedMemberContent, seedPastCheckIns, userIdFor } from "./account-helpers";
-import { joinAsNewMember } from "./helpers";
+import { joinAsNewMember, navTo } from "./helpers";
 
 test.use({ viewport: { width: 375, height: 812 } });
 
@@ -28,7 +28,7 @@ test("a member can download their data and then delete their account", async ({ 
   seedMemberContent(userId, "my private note");
   seedPastCheckIns(userId, 1200);
 
-  await page.getByRole("link", { name: "Account" }).click();
+  await navTo(page, "Account");
   await expect(page.getByRole("heading", { name: "Your account", exact: true })).toBeVisible();
   await expect(page.getByText(email)).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);

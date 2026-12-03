@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackToApp } from "@/components/layout/back-to-app";
 
 export const metadata = { title: "Privacy · Connection" };
 
@@ -21,6 +22,7 @@ const VISIBILITY: { what: string; who: string }[] = [
 export default function PrivacyPage() {
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12">
+      <BackToApp />
       <header className="flex flex-col gap-3">
         <h1 className="text-2xl font-semibold">Privacy</h1>
         <p>
@@ -41,9 +43,6 @@ export default function PrivacyPage() {
           <li>Posts, comments and reactions you add to the community feed.</li>
           <li>Accountability partnerships, invites and reports.</li>
         </ul>
-        <p className="text-sm text-muted-foreground">
-          We never ask for your real name. Please choose a display name that doesn&apos;t identify you.
-        </p>
       </section>
 
       <section aria-labelledby="who" className="flex flex-col gap-3">

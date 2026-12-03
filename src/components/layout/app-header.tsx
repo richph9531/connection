@@ -1,0 +1,77 @@
+"use client";
+
+import { Menu, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useRef, useState } from "react";
+import { BrandMark } from "@/components/layout/brand-mark";
+import { Button } from "@/components/ui/button";
+import type { NavItem } from "@/lib/routes";
+import { cn } from "@/lib/utils";
+
+export function AppHeader({ items, account }: { items: NavItem[]; account: React.ReactNode }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  return (
+    <header
+      className="flex flex-wrap items-center gap-x-2 gap-y-3 rounded-2xl bg-card/70 p-3 shadow-sm ring-1 ring-border backdrop-blur"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !open) return;
+        setOpen(false);
+        menuButton.current?.focus();
+      }}
+    >
+      <Link
+        href="/checkin"
+        onClick={() => setOpen(false)}
+        className="flex shrink-0 items-center gap-2 text-lg font-semibold text-primary"
+      >
+        <BrandMark />
+        Connection
+      </Link>
+      <Button
+        ref={menuButton}
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="order-2 ml-auto sm:hidden"
+        aria-expanded={open}
+        aria-controls="main-menu"
+        onClick={() => setOpen(!open)}
+      >
+        {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+        Menu
+      </Button>
+      <nav
+        id="main-menu"
+        aria-label="Main"
+        className={cn("order-3 w-full flex-col gap-1 sm:flex sm:flex-row sm:overflow-x-auto", open ? "flex" : "hidden")}
+      >
+        {items.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={() => setOpen(false)}
+            aria-current={pathname.startsWith(item.href) ? "page" : undefined}
+            className={cn(
+              "whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary",
+              pathname.startsWith(item.href) && "bg-primary text-primary-foreground hover:bg-primary",
+            )}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+      <div
+        className={cn(
+          "order-4 w-full min-w-0 items-center justify-between gap-2 border-t pt-3 text-sm text-muted-foreground",
+          "sm:order-2 sm:ml-auto sm:flex sm:w-auto sm:border-0 sm:pt-0",
+          open ? "flex" : "hidden",
+        )}
+      >
+        {account}
+      </div>
+    </header>
+  );
+}

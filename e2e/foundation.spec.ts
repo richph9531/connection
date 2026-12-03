@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { getMagicLink, joinAsNewMember, startJoining, uniqueEmail } from "./helpers";
+import { getMagicLink, joinAsNewMember, openMenu, startJoining, uniqueEmail } from "./helpers";
 
 test("public pages are reachable and protected pages redirect to login", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Connection" })).toBeVisible();
   await page.getByRole("link", { name: "Get help now" }).click();
   await expect(page.getByRole("heading", { name: "Get help now" })).toBeVisible();
+  await page.getByRole("link", { name: "Back to Connection" }).click();
+  await expect(page.getByRole("heading", { name: "Connection" })).toBeVisible();
   await page.goto("/feed");
   await expect(page).toHaveURL(/\/login$/);
 });
@@ -22,12 +24,15 @@ test("a new member can join with an invite, onboard and log out", async ({ page 
   const { displayName } = await joinAsNewMember(page);
   await expect(page.getByTestId("display-name")).toHaveText(displayName);
   await expect(page.getByRole("link", { name: "Moderation" })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
+  await openMenu(page);
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/127\.0\.0\.1:3000\/$/);
 });
 
 test("a login link works in a different browser from the one that asked for it", async ({ browser, page }) => {
   const { email, displayName } = await joinAsNewMember(page);
+  await openMenu(page);
   await page.getByRole("button", { name: "Log out" }).click();
   await fetch(`${process.env.MAILPIT_URL ?? "http://127.0.0.1:54324"}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`, {
     method: "DELETE",

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackToApp } from "@/components/layout/back-to-app";
 import { CrisisResources, EmergencyNumbers } from "@/components/account/crisis-resources";
 
 export const metadata = { title: "Get help now · Connection" };
@@ -8,6 +9,7 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12">
+      <BackToApp />
       {deleted && (
         <section role="status" className="rounded-xl border bg-muted/50 p-4 text-sm">
           <h2 className="mb-1 text-base font-semibold">Your account has been deleted</h2>

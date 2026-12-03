@@ -1,5 +1,5 @@
 import { devices, expect, test, type Browser } from "@playwright/test";
-import { joinAsNewMember } from "./helpers";
+import { joinAsNewMember, navTo } from "./helpers";
 import { addCheckIn, setStreakDays } from "./partner-helpers";
 
 const PHONE = { ...devices["Pixel 7"], viewport: { width: 375, height: 812 } };
@@ -42,7 +42,7 @@ test("members can partner up, see shared check-ins and end the partnership", asy
   });
 
   // Ann asks Ben by display name.
-  await ann.page.getByRole("link", { name: "Partner" }).click();
+  await navTo(ann.page, "Partner");
   await expect(ann.page.getByRole("heading", { name: "Accountability partner" })).toBeVisible();
   await ann.page.getByLabel("Partner's display name").fill(ben.displayName.toLowerCase());
   await ann.page.getByRole("button", { name: "Send request" }).click();
