@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { deletePostsBy, insertPosts, newPhonePage, openReportCount, PHONE } from "./feed-helpers";
-import { joinAsNewMember } from "./helpers";
+import { joinAsNewMember, navTo } from "./helpers";
 
 test.use({ viewport: PHONE.viewport });
 
@@ -14,7 +14,7 @@ test("members post, encourage, reply to and report each other on the community f
   const alice = await joinAsNewMember(page, `Alice ${stamp}`);
   const postText = `Day 14 and feeling stronger ${stamp}`;
 
-  await page.getByRole("link", { name: "Community" }).click();
+  await navTo(page, "Community");
   await expect(page.getByRole("heading", { name: "Community" })).toBeVisible();
   await page.getByLabel("Share your progress").fill(postText);
   await expect(page.getByText(`${postText.length}/2000`)).toBeVisible();

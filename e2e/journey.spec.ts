@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { devices, expect, test } from "@playwright/test";
-import { joinAsNewMember } from "./helpers";
+import { joinAsNewMember, navTo } from "./helpers";
 
 const PHONE = { ...devices["Pixel 7"], viewport: { width: 375, height: 812 } };
 test.use({ viewport: PHONE.viewport });
@@ -22,13 +22,13 @@ test("two members use every part of Connection together", async ({ browser, page
   await page.getByRole("button", { name: "Save check-in" }).click();
   await expect(page.getByRole("status")).toContainText("Check-in saved");
 
-  await page.getByRole("link", { name: "Progress" }).click();
+  await navTo(page, "Progress");
   await expect(page.getByRole("heading", { name: "Your progress" })).toBeVisible();
   await expect(page.locator('[data-status="clean"]')).not.toHaveCount(0);
 
   // Ann posts; Ben encourages and replies.
   const postText = `First week done ${stamp}`;
-  await page.getByRole("link", { name: "Community" }).click();
+  await navTo(page, "Community");
   await page.getByLabel("Share your progress").fill(postText);
   await page.getByRole("button", { name: "Post", exact: true }).click();
   await expect(page.getByTestId("post").filter({ hasText: postText })).toBeVisible();
@@ -48,7 +48,7 @@ test("two members use every part of Connection together", async ({ browser, page
   await benPage.getByLabel("Partner's display name").fill(ann.displayName);
   await benPage.getByRole("button", { name: "Send request" }).click();
   await expect(benPage.getByRole("status")).toContainText(`Request sent to ${ann.displayName}`);
-  await page.getByRole("link", { name: "Partner" }).click();
+  await navTo(page, "Partner");
   await page.getByRole("button", { name: `Accept ${ben.displayName}` }).click();
   await expect(page.getByTestId("partner-card")).toContainText(ben.displayName);
   await benPage.reload();
@@ -57,7 +57,7 @@ test("two members use every part of Connection together", async ({ browser, page
   await expect(benPage.getByText(`ann secret ${stamp}`)).toHaveCount(0);
 
   // Ann downloads her data, then deletes her account.
-  await page.getByRole("link", { name: "Account" }).click();
+  await navTo(page, "Account");
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download my data" }).click();
   const exported = JSON.parse(await readFile((await (await downloadPromise).path())!, "utf8"));

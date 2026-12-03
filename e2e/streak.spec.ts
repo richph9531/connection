@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { todayIn } from "../src/lib/dates";
 import { addDays } from "../src/lib/streak/streak";
-import { joinAsNewMember } from "./helpers";
+import { joinAsNewMember, navTo } from "./helpers";
 import { addCheckIn, countMilestonePosts, joinWithStartDate } from "./streak-helpers";
 
 const TIME_ZONE = "Africa/Johannesburg";
@@ -16,7 +16,7 @@ test("a member sees their streak, calendar and can share a milestone", async ({ 
   addCheckIn(displayName, cleanDay, true);
   addCheckIn(displayName, freshStartDay, false);
 
-  await page.getByRole("link", { name: "Progress" }).click();
+  await navTo(page, "Progress");
   await expect(page.getByRole("heading", { name: "Your progress" })).toBeVisible();
   await expect(page.getByTestId("current-streak")).toHaveText("8 days");
   await expect(page.getByTestId("longest-streak")).toHaveText("8 days");

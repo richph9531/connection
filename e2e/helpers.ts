@@ -56,3 +56,15 @@ export async function startJoining(page: Page) {
   await expect(page).toHaveURL(/\/onboarding/);
   return email;
 }
+
+/** Opens the collapsed mobile menu if it is closed. */
+export async function openMenu(page: Page) {
+  const button = page.getByRole("button", { name: "Menu" });
+  if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
+}
+
+/** Opens the mobile menu and follows a main navigation link. */
+export async function navTo(page: Page, label: string) {
+  await openMenu(page);
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: label }).click();
+}

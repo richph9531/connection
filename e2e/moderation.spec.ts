@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { joinAsNewMember } from "./helpers";
+import { joinAsNewMember, navTo } from "./helpers";
 import { createReportedPost, deletePost, joinWithInvite, setRole } from "./moderation-helpers";
 
 test.use({ viewport: { width: 375, height: 812 } });
@@ -59,7 +59,7 @@ test("an admin reviews a report, manages invites and changes a member's role", a
   await expect(row.getByRole("status")).toHaveText("Role updated.");
 
   await authorPage.reload();
-  await authorPage.getByRole("link", { name: "Moderation" }).click();
+  await navTo(authorPage, "Moderation");
   await expect(authorPage.getByRole("heading", { name: "Reports to review" })).toBeVisible();
   await expect(authorPage.getByRole("link", { name: "Invites" })).toBeVisible();
   await expect(authorPage.getByRole("link", { name: "Members" })).toHaveCount(0);
