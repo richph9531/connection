@@ -52,6 +52,11 @@ export function CheckInForm({
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const isUpdate = Boolean(initial) || state.status === "saved";
+  // The last values the server accepted: drafts record changes against these, not against a rejected attempt.
+  const [saved, setSaved] = useState({ at: 0, values: initial ?? { ...EMPTY, triggerOptions } });
+  if (state.status === "saved" && state.values && state.submittedAt !== saved.at) {
+    setSaved({ at: state.submittedAt ?? 0, values: state.values });
+  }
 
   useEffect(() => {
     clearDrafts(state.status === "saved" ? undefined : draftKey);
@@ -63,7 +68,8 @@ export function CheckInForm({
       {/* Remount after each submission so the fields show what was just sent, even after React resets the form. */}
       <CheckInFields
         key={state.submittedAt ?? 0}
-        initial={state.values ?? initial ?? { ...EMPTY, triggerOptions }}
+        initial={state.values ?? saved.values}
+        saved={saved.values}
         draftKey={draftKey}
         restoreDraft={!state.submittedAt}
       />
@@ -86,10 +92,12 @@ export function CheckInForm({
 
 function CheckInFields({
   initial,
+  saved,
   draftKey,
   restoreDraft,
 }: {
   initial: CheckInFormValues;
+  saved: CheckInFormValues;
   draftKey: string;
   restoreDraft: boolean;
 }) {
@@ -97,7 +105,7 @@ function CheckInFields({
   const setValues = (update: SetStateAction<CheckInFormValues>) =>
     setStoredValues((current) => {
       const next = typeof update === "function" ? update(current) : update;
-      saveDraft(draftKey, next, initial);
+      saveDraft(draftKey, next, saved);
       return next;
     });
 
