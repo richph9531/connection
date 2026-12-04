@@ -16,19 +16,21 @@ function storage(): DraftStorage | null {
   }
 }
 
+/** Saves the member's answers together with the values they started from, so only their changes are restored. */
 export function saveDraft(
   key: string,
   values: CheckInFormValues,
+  base: CheckInFormValues,
   store = storage(),
 ) {
   try {
-    store?.setItem(PREFIX + key, JSON.stringify(values));
+    store?.setItem(PREFIX + key, JSON.stringify({ base, values }));
   } catch {
     // Storage full or blocked: the form still works, just without a draft.
   }
 }
 
-/** Returns the saved draft merged over the server values, or null when there is none. */
+/** Returns the fields the member changed in the draft applied over the latest values, or null when there is none. */
 export function loadDraft(
   key: string,
   initial: CheckInFormValues,
@@ -38,10 +40,11 @@ export function loadDraft(
   if (!raw) return null;
   try {
     const draft: unknown = JSON.parse(raw);
-    if (!draft || typeof draft !== "object") return null;
+    if (!isRecord(draft) || !isRecord(draft.values) || !isRecord(draft.base))
+      return null;
     const merged = {
       ...initial,
-      ...pick(draft as Record<string, unknown>, initial),
+      ...changes(draft.values, draft.base, initial),
     };
     return merged.triggerListEdited
       ? merged
@@ -62,21 +65,24 @@ export function clearDrafts(keep?: string, store = storage()) {
   keys.forEach((key) => store.removeItem(key));
 }
 
-function pick(
-  draft: Record<string, unknown>,
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function changes(
+  values: Record<string, unknown>,
+  base: Record<string, unknown>,
   initial: CheckInFormValues,
 ): Partial<CheckInFormValues> {
   const result: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(initial)) {
-    const candidate = draft[name];
-    if (
-      Array.isArray(value)
-        ? Array.isArray(candidate) &&
-          candidate.every((v) => typeof v === "string")
-        : typeof candidate === typeof value
-    ) {
+    const candidate = values[name];
+    const valid = Array.isArray(value)
+      ? Array.isArray(candidate) &&
+        candidate.every((v) => typeof v === "string")
+      : typeof candidate === typeof value;
+    if (valid && JSON.stringify(candidate) !== JSON.stringify(base[name]))
       result[name] = candidate;
-    }
   }
   return result as Partial<CheckInFormValues>;
 }

@@ -33,6 +33,7 @@ describe("check-in drafts", () => {
     saveDraft(
       "me:2026-12-04",
       { ...initial, clean: "yes", heartIdols: ["fear"], note: "halfway" },
+      initial,
       store,
     );
     expect(loadDraft("me:2026-12-04", initial, store)).toMatchObject({
@@ -43,18 +44,30 @@ describe("check-in drafts", () => {
     expect(loadDraft("me:2026-12-05", initial, store)).toBeNull();
   });
 
+  it("only restores the fields the member changed, keeping newer saved answers", () => {
+    const store = memoryStorage();
+    const saved = { ...initial, clean: "yes", mood: "2" };
+    saveDraft("a", { ...saved, note: "draft note" }, saved, store);
+    const newer = { ...saved, mood: "5", triggers: ["stress"] };
+    expect(loadDraft("a", newer, store)).toEqual({
+      ...newer,
+      note: "draft note",
+    });
+  });
+
   it("keeps the latest trigger list unless the member edited it in the draft", () => {
     const store = memoryStorage();
-    saveDraft("a", { ...initial, triggerOptions: ["old"] }, store);
-    expect(loadDraft("a", initial, store)?.triggerOptions).toEqual([
-      "stress",
-      "boredom",
-    ]);
-    saveDraft(
-      "a",
-      { ...initial, triggerOptions: ["mine"], triggerListEdited: true },
-      store,
-    );
+    const edited = {
+      ...initial,
+      triggerOptions: ["mine"],
+      triggerListEdited: true,
+    };
+    saveDraft("a", { ...edited, note: "only the note" }, edited, store);
+    expect(loadDraft("a", initial, store)).toEqual({
+      ...initial,
+      note: "only the note",
+    });
+    saveDraft("a", edited, initial, store);
     expect(loadDraft("a", initial, store)?.triggerOptions).toEqual(["mine"]);
   });
 
@@ -64,15 +77,23 @@ describe("check-in drafts", () => {
     expect(loadDraft("a", initial, store)).toBeNull();
     store.setItem(
       "connection:checkin-draft:a",
-      JSON.stringify({ note: 5, triggers: [1], clean: "no" }),
+      JSON.stringify({ note: "old format" }),
+    );
+    expect(loadDraft("a", initial, store)).toBeNull();
+    store.setItem(
+      "connection:checkin-draft:a",
+      JSON.stringify({
+        base: initial,
+        values: { note: 5, triggers: [1], clean: "no" },
+      }),
     );
     expect(loadDraft("a", initial, store)).toEqual({ ...initial, clean: "no" });
   });
 
   it("clears other days' drafts, or all of them", () => {
     const store = memoryStorage();
-    saveDraft("me:2026-12-03", initial, store);
-    saveDraft("me:2026-12-04", initial, store);
+    saveDraft("me:2026-12-03", initial, initial, store);
+    saveDraft("me:2026-12-04", initial, initial, store);
     store.setItem("unrelated", "keep");
     clearDrafts("me:2026-12-04", store);
     expect(store.length).toBe(2);

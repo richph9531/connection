@@ -97,7 +97,7 @@ function CheckInFields({
   const setValues = (update: SetStateAction<CheckInFormValues>) =>
     setStoredValues((current) => {
       const next = typeof update === "function" ? update(current) : update;
-      saveDraft(draftKey, next);
+      saveDraft(draftKey, next, initial);
       return next;
     });
 
