@@ -79,7 +79,7 @@ export async function saveCheckIn(_prev: CheckInState, formData: FormData): Prom
   }
 
   revalidatePath("/checkin", "layout");
-  return { status: "saved", values, submittedAt };
+  return { status: "saved", values: { ...values, triggerListEdited: false }, submittedAt };
 }
 
 export async function restartStreak(): Promise<void> {
