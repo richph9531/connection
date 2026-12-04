@@ -76,6 +76,7 @@ function CheckInSection({
       </p>
 
       <CheckInForm
+        key={draftKey}
         action={saveCheckIn}
         date={today}
         initial={checkIn ? rowToFormValues(checkIn, triggerOptions) : null}
