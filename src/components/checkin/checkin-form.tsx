@@ -74,6 +74,7 @@ function CheckInFields({ initial }: { initial: CheckInFormValues }) {
   const set = <K extends keyof CheckInFormValues>(key: K, value: CheckInFormValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }));
   const [editingTriggers, setEditingTriggers] = useState(false);
+  const [listEdited, setListEdited] = useState(false);
   const [newTrigger, setNewTrigger] = useState("");
   const [triggerError, setTriggerError] = useState("");
 
@@ -95,6 +96,7 @@ function CheckInFields({ initial }: { initial: CheckInFormValues }) {
     }));
     setNewTrigger("");
     setTriggerError("");
+    setListEdited(true);
   }
 
   function removeTrigger(value: string) {
@@ -103,6 +105,7 @@ function CheckInFields({ initial }: { initial: CheckInFormValues }) {
       triggerOptions: current.triggerOptions.filter((option) => option !== value),
       triggers: current.triggers.filter((trigger) => trigger !== value),
     }));
+    setListEdited(true);
   }
 
   return (
@@ -183,6 +186,7 @@ function CheckInFields({ initial }: { initial: CheckInFormValues }) {
             : "Choose any that apply, or none."}
         </p>
         <input type="hidden" name="triggerList" value={JSON.stringify(values.triggerOptions)} />
+        {listEdited && <input type="hidden" name="triggerListEdited" value="yes" />}
         <div className="flex flex-wrap gap-2">
           {values.triggerOptions.map((trigger) =>
             editingTriggers ? (

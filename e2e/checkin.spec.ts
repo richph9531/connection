@@ -102,3 +102,24 @@ test("a member adds and removes triggers, and the list stays for later check-ins
   await page.getByRole("list", { name: "Your check-ins" }).getByRole("link").first().click();
   await expect(page.getByText("Social media")).toBeVisible();
 });
+
+test("saving from an older tab does not undo trigger list changes", async ({ page, context }) => {
+  await joinAsNewMember(page);
+  const older = await context.newPage();
+  await older.goto("/checkin");
+
+  await page.getByText("Yes", { exact: true }).click();
+  await page.getByLabel("Good").check({ force: true });
+  await page.getByRole("button", { name: "Edit my triggers" }).click();
+  await page.getByRole("button", { name: "Remove Boredom" }).click();
+  await page.getByRole("button", { name: "Save check-in" }).click();
+  await expect(page.getByRole("status")).toContainText("Check-in saved");
+
+  await older.getByText("No", { exact: true }).click();
+  await older.getByLabel("Okay").check({ force: true });
+  await older.getByRole("button", { name: "Save check-in" }).click();
+  await expect(older.getByText("Check-in saved", { exact: false })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText("Boredom", { exact: true })).toHaveCount(0);
+});
