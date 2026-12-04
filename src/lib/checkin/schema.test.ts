@@ -14,6 +14,7 @@ const valid = {
   mood: "4",
   urgeLevel: "3",
   triggers: ["stress", "boredom"],
+  heartIdols: ["fear", "self_reward"],
   triggerList: JSON.stringify(["stress", "boredom", "conflict"]),
   note: "  a good day  ",
   shareWithPartner: "on",
@@ -29,6 +30,7 @@ describe("parseCheckInForm", () => {
       triggers: ["stress", "boredom"],
       triggerOptions: ["stress", "boredom", "conflict"],
       triggerListEdited: false,
+      heartIdols: ["fear", "self_reward"],
       note: "a good day",
       shareWithPartner: true,
     });
@@ -65,6 +67,12 @@ describe("parseCheckInForm", () => {
       triggers: ["Social media"],
       triggerOptions: ["stress", "Social media"],
     });
+  });
+
+  it("accepts only the fixed heart idols", () => {
+    expect(parseCheckInForm(form({ ...valid, heartIdols: ["greed"] })).result.success).toBe(false);
+    const { result } = parseCheckInForm(form({ ...valid, heartIdols: ["anger", "anger"] }));
+    expect(result.success && result.data.heartIdols).toEqual(["anger"]);
   });
 
   it("keeps whether the trigger list was edited, so a retry still saves it", () => {

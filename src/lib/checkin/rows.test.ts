@@ -6,7 +6,7 @@ describe("rowToFormValues", () => {
   it("maps a saved check-in back to form values", () => {
     expect(
       rowToFormValues(
-        { clean: false, mood: 2, urge_level: 7, triggers: ["conflict"], note: null, share_with_partner: false },
+        { clean: false, mood: 2, urge_level: 7, triggers: ["conflict"], heart_idols: ["fear"], note: null, share_with_partner: false },
         ["conflict", "Social media"],
       ),
     ).toEqual({
@@ -16,6 +16,7 @@ describe("rowToFormValues", () => {
       triggers: ["conflict"],
       triggerOptions: ["conflict", "Social media"],
       triggerListEdited: false,
+      heartIdols: ["fear"],
       note: "",
       shareWithPartner: false,
     });

@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "check_ins": {
                   Row: {
-                    "clean": boolean,"created_at": string,"date": string,"id": string,"mood": number,"note": string | null,"share_with_partner": boolean,"triggers": (string)[],"updated_at": string,"urge_level": number,"user_id": string
+                    "clean": boolean,"created_at": string,"date": string,"heart_idols": (string)[],"id": string,"mood": number,"note": string | null,"share_with_partner": boolean,"triggers": (string)[],"updated_at": string,"urge_level": number,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "clean": boolean,"created_at"?: string,"date": string,"id"?: string,"mood": number,"note"?: string | null,"share_with_partner"?: boolean,"triggers"?: (string)[],"updated_at"?: string,"urge_level": number,"user_id": string
+                    "clean": boolean,"created_at"?: string,"date": string,"heart_idols"?: (string)[],"id"?: string,"mood": number,"note"?: string | null,"share_with_partner"?: boolean,"triggers"?: (string)[],"updated_at"?: string,"urge_level": number,"user_id": string
                   }
                   Update: {
-                    "clean"?: boolean,"created_at"?: string,"date"?: string,"id"?: string,"mood"?: number,"note"?: string | null,"share_with_partner"?: boolean,"triggers"?: (string)[],"updated_at"?: string,"urge_level"?: number,"user_id"?: string
+                    "clean"?: boolean,"created_at"?: string,"date"?: string,"heart_idols"?: (string)[],"id"?: string,"mood"?: number,"note"?: string | null,"share_with_partner"?: boolean,"triggers"?: (string)[],"updated_at"?: string,"urge_level"?: number,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -357,7 +357,7 @@ isOneToOne: false
                            },
 "partner_check_ins":
 { Args: { "partner": string,"since"?: string }; Returns: {
-              "clean": boolean,"date": string,"mood": number,"triggers": (string)[],"urge_level": number
+              "clean": boolean,"date": string,"heart_idols": (string)[],"mood": number,"triggers": (string)[],"urge_level": number
             }[]
                            },
 "set_comment_removed":

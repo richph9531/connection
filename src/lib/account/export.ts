@@ -17,6 +17,7 @@ export type ExportCheckIn = {
   mood: number;
   urge_level: number;
   triggers: string[];
+  heart_idols: string[];
   note: string | null;
   share_with_partner: boolean;
   created_at: string;

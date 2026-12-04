@@ -24,7 +24,7 @@ export async function GET() {
     fetchAllPages((from, to) =>
       supabase
         .from("check_ins")
-        .select("date, clean, mood, urge_level, triggers, note, share_with_partner, created_at, updated_at")
+        .select("date, clean, mood, urge_level, triggers, heart_idols, note, share_with_partner, created_at, updated_at")
         .eq("user_id", user.id)
         .order("date")
         .range(from, to),

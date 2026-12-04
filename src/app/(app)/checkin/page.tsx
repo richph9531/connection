@@ -14,7 +14,7 @@ export default async function CheckInPage() {
   const [{ data: checkIn, error }, { data: triggerList, error: listError }] = await Promise.all([
     supabase
       .from("check_ins")
-      .select("clean, mood, urge_level, triggers, note, share_with_partner")
+      .select("clean, mood, urge_level, triggers, heart_idols, note, share_with_partner")
       .eq("user_id", user.id)
       .eq("date", today)
       .maybeSingle(),
@@ -42,6 +42,7 @@ export default async function CheckInPage() {
           checkIn={checkIn}
           triggerOptions={triggerOptionsFor(triggerList?.triggers, checkIn?.triggers)}
           today={today}
+          draftKey={`${user.id}:${today}`}
           streakStartsToday={(profile.recovery_start_date ?? today) >= today}
         />
       )}
@@ -53,11 +54,13 @@ function CheckInSection({
   checkIn,
   triggerOptions,
   today,
+  draftKey,
   streakStartsToday,
 }: {
   checkIn: CheckInRow | null;
   triggerOptions: string[];
   today: string;
+  draftKey: string;
   streakStartsToday: boolean;
 }) {
   return (
@@ -73,10 +76,12 @@ function CheckInSection({
       </p>
 
       <CheckInForm
+        key={draftKey}
         action={saveCheckIn}
         date={today}
         initial={checkIn ? rowToFormValues(checkIn, triggerOptions) : null}
         triggerOptions={triggerOptions}
+        draftKey={draftKey}
       />
     </>
   );

@@ -17,7 +17,7 @@ export default async function PartnerPage() {
         <h1 className="text-xl font-semibold">Accountability partner</h1>
         <p className="text-sm text-muted-foreground">
           Support each other one-on-one. Partners see each other&apos;s streak and shared check-ins (clean day, mood,
-          urge level and triggers). Your journal notes are never shared.
+          urge level, triggers and heart idols). Your journal notes are never shared.
         </p>
       </div>
 
