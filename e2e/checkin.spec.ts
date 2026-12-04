@@ -123,3 +123,41 @@ test("saving from an older tab does not undo trigger list changes", async ({ pag
   await page.reload();
   await expect(page.getByText("Boredom", { exact: true })).toHaveCount(0);
 });
+
+test("a half-filled check-in survives leaving the page and refreshing, with heart idols", async ({ page }) => {
+  await joinAsNewMember(page);
+  await page.getByText("No", { exact: true }).click();
+  await page.getByLabel("Okay").check({ force: true });
+  await page.getByText("Boredom", { exact: true }).click();
+  await page.getByText("Self-pity", { exact: true }).click();
+  await page.getByText("Comfort", { exact: true }).click();
+  await page.getByLabel("Private journal note (optional)").fill("Halfway through");
+
+  await page.getByRole("link", { name: "History" }).click();
+  await expect(page.getByRole("heading", { name: "Check-in history" })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByLabel("Private journal note (optional)")).toHaveValue("Halfway through");
+  await page.reload();
+  await expect(page.getByLabel("Private journal note (optional)")).toHaveValue("Halfway through");
+  await expect(page.getByLabel("Self-pity")).toBeChecked();
+  await expect(page.getByLabel("Comfort")).toBeChecked();
+  await expect(page.getByLabel("Boredom")).toBeChecked();
+  await expect(page.getByLabel("No", { exact: true })).toBeChecked();
+  await page.screenshot({ path: "test-results/heart-idols.png", fullPage: true });
+
+  await page.getByRole("button", { name: "Save check-in" }).click();
+  await expect(page.getByText("Check-in saved", { exact: false })).toBeVisible();
+  await page.getByRole("link", { name: "History" }).click();
+  await page.getByRole("list", { name: "Your check-ins" }).getByRole("link").first().click();
+  await expect(page.getByText("Self-pity")).toBeVisible();
+  await expect(page.getByText("Comfort")).toBeVisible();
+
+  await page.goto("/checkin");
+  await page.getByLabel("Private journal note (optional)").fill("Changed my mind");
+  await page.reload();
+  await expect(page.getByLabel("Private journal note (optional)")).toHaveValue("Changed my mind");
+  await page.getByRole("button", { name: "Update check-in" }).click();
+  await expect(page.getByText("Check-in saved", { exact: false })).toBeVisible();
+  const stored = await page.evaluate(() => Object.keys(sessionStorage).filter((key) => key.includes("checkin-draft")));
+  expect(stored).toEqual([]);
+});

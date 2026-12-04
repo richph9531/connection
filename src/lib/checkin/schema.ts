@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   DEFAULT_TRIGGER_LIST,
+  HEART_IDOL_VALUES,
   NOTE_MAX_LENGTH,
   sameTrigger,
   TRIGGER_LIST_MAX,
@@ -32,6 +33,9 @@ export const checkInSchema = z.object({
     .max(TRIGGER_LIST_MAX, `You can have up to ${TRIGGER_LIST_MAX} triggers on your list.`)
     .transform(uniqueTriggers),
   triggerListEdited: z.boolean(),
+  heartIdols: z
+    .array(z.enum(HEART_IDOL_VALUES, "Please choose heart idols from the list."))
+    .transform((values) => [...new Set(values)]),
   note: z
     .string()
     .max(NOTE_MAX_LENGTH, `Notes can be up to ${NOTE_MAX_LENGTH} characters.`)
@@ -53,6 +57,7 @@ export function readCheckInForm(formData: FormData) {
     triggers: formData.getAll("triggers").map(String),
     triggerOptions: readTriggerList(formData.get("triggerList")),
     triggerListEdited: formData.get("triggerListEdited") === "yes",
+    heartIdols: formData.getAll("heartIdols").map(String),
     note: String(formData.get("note") ?? ""),
     shareWithPartner: formData.get("shareWithPartner") === "on",
   };

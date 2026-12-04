@@ -5,6 +5,7 @@ export type CheckInRow = {
   mood: number;
   urge_level: number;
   triggers: string[];
+  heart_idols: string[];
   note: string | null;
   share_with_partner: boolean;
 };
@@ -18,6 +19,7 @@ export function rowToFormValues(row: CheckInRow, triggerOptions: string[]): Chec
     triggers: row.triggers,
     triggerOptions,
     triggerListEdited: false,
+    heartIdols: row.heart_idols,
     note: row.note ?? "",
     shareWithPartner: row.share_with_partner,
   };

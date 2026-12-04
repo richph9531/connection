@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { heartIdolLabel } from "@/lib/checkin/options";
 import type { SharedCheckIn } from "@/lib/partner/data";
 import { cleanLabel, formatCheckInDate, formatTrigger, moodFor } from "@/lib/partner/format";
 
@@ -23,6 +24,15 @@ function CheckInRow({ checkIn, today }: { checkIn: SharedCheckIn; today: string 
           {checkIn.triggers.map((trigger) => (
             <li key={trigger}>
               <Badge variant="outline">{formatTrigger(trigger)}</Badge>
+            </li>
+          ))}
+        </ul>
+      )}
+      {checkIn.heart_idols.length > 0 && (
+        <ul className="flex flex-wrap gap-1" aria-label="Heart idols">
+          {checkIn.heart_idols.map((idol) => (
+            <li key={idol}>
+              <Badge variant="secondary">{heartIdolLabel(idol)}</Badge>
             </li>
           ))}
         </ul>

@@ -10,7 +10,7 @@ const VISIBILITY: { what: string; who: string }[] = [
   { what: "Your display name", who: "Signed-in members of Connection." },
   { what: "Posts, comments and reactions", who: "Signed-in members of Connection." },
   {
-    what: "Check-ins you choose to share (clean day, mood, urge level, triggers)",
+    what: "Check-ins you choose to share (clean day, mood, urge level, triggers, heart idols)",
     who: "Your accountability partner, only while you are partners. Never the note.",
   },
   {
@@ -40,8 +40,12 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-1 pl-5 text-sm">
           <li>Your email address, so we can send you a login link. There are no passwords.</li>
           <li>The display name, recovery start date and time zone you chose when you joined.</li>
-          <li>Your daily check-ins: clean day, mood, urge level, triggers and any private note.</li>
+          <li>Your daily check-ins: clean day, mood, urge level, triggers, heart idols and any private note.</li>
           <li>Your own list of triggers to choose from when you check in.</li>
+          <li>
+            While you fill in a check-in, your unsaved answers are kept in that browser tab until you save or close
+            it.
+          </li>
           <li>Posts, comments and reactions you add to the community feed.</li>
           <li>Accountability partnerships, invites and reports.</li>
         </ul>

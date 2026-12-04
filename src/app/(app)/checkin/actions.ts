@@ -54,6 +54,7 @@ export async function saveCheckIn(_prev: CheckInState, formData: FormData): Prom
       mood: result.data.mood,
       urge_level: result.data.urgeLevel,
       triggers: result.data.triggers,
+      heart_idols: result.data.heartIdols,
       note: result.data.note,
       share_with_partner: result.data.shareWithPartner,
     },

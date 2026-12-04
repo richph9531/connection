@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CleanBadge, MoodFace, TriggerList } from "@/components/checkin/checkin-summary";
+import { CleanBadge, HeartIdolList, MoodFace, TriggerList } from "@/components/checkin/checkin-summary";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDay, isIsoDate } from "@/lib/checkin/days";
@@ -15,7 +15,7 @@ export default async function CheckInDetailPage({ params }: { params: Promise<{ 
   const { supabase, user, profile } = await requireProfile();
   const { data: checkIn } = await supabase
     .from("check_ins")
-    .select("date, clean, mood, urge_level, triggers, note, share_with_partner")
+    .select("date, clean, mood, urge_level, triggers, heart_idols, note, share_with_partner")
     .eq("user_id", user.id)
     .eq("date", date)
     .maybeSingle();
@@ -49,6 +49,10 @@ export default async function CheckInDetailPage({ params }: { params: Promise<{ 
             <dt className="self-start text-muted-foreground">Triggers</dt>
             <dd>
               <TriggerList triggers={checkIn.triggers} />
+            </dd>
+            <dt className="self-start text-muted-foreground">Heart idols</dt>
+            <dd>
+              <HeartIdolList idols={checkIn.heart_idols} />
             </dd>
             <dt className="text-muted-foreground">Shared with partner</dt>
             <dd>{checkIn.share_with_partner ? "Yes (without your note)" : "No"}</dd>
