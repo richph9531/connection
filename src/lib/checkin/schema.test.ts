@@ -70,8 +70,9 @@ describe("parseCheckInForm", () => {
     const long = JSON.stringify(Array.from({ length: 31 }, (_, i) => `Trigger ${i}`));
     expect(parseCheckInForm(form({ ...valid, triggers: [], triggerList: long })).result.success).toBe(false);
     expect(parseCheckInForm(form({ ...valid, triggers: [], triggerList: "{not json" })).values.triggerOptions).toContain("stress");
-    const { triggerList: _, ...withoutList } = valid;
-    expect(parseCheckInForm(form(withoutList)).values.triggerOptions).toContain("late_night_phone");
+    const withoutList = form(valid);
+    withoutList.delete("triggerList");
+    expect(parseCheckInForm(withoutList).values.triggerOptions).toContain("late_night_phone");
     expect(parseCheckInForm(form({ ...valid, triggers: [], triggerList: '["' + "x".repeat(41) + '"]' })).result.success).toBe(false);
   });
 
