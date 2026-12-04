@@ -15,6 +15,7 @@ describe("rowToFormValues", () => {
       urgeLevel: "7",
       triggers: ["conflict"],
       triggerOptions: ["conflict", "Social media"],
+      triggerListEdited: false,
       note: "",
       shareWithPartner: false,
     });

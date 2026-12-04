@@ -63,8 +63,7 @@ export async function saveCheckIn(_prev: CheckInState, formData: FormData): Prom
     return { status: "error", message: "We couldn't save your check-in. Please try again.", values, submittedAt };
   }
   // Only save the list when it was edited, so a stale tab can't undo changes made elsewhere.
-  const listEdited = formData.get("triggerListEdited") === "yes";
-  const { error: listError } = listEdited
+  const { error: listError } = result.data.triggerListEdited
     ? await supabase
         .from("member_triggers")
         .upsert({ user_id: user.id, triggers: result.data.triggerOptions }, { onConflict: "user_id" })

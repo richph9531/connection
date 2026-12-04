@@ -17,6 +17,7 @@ export function rowToFormValues(row: CheckInRow, triggerOptions: string[]): Chec
     urgeLevel: String(row.urge_level),
     triggers: row.triggers,
     triggerOptions,
+    triggerListEdited: false,
     note: row.note ?? "",
     shareWithPartner: row.share_with_partner,
   };

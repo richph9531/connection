@@ -28,6 +28,7 @@ describe("parseCheckInForm", () => {
       urgeLevel: 3,
       triggers: ["stress", "boredom"],
       triggerOptions: ["stress", "boredom", "conflict"],
+      triggerListEdited: false,
       note: "a good day",
       shareWithPartner: true,
     });
@@ -64,6 +65,11 @@ describe("parseCheckInForm", () => {
       triggers: ["Social media"],
       triggerOptions: ["stress", "Social media"],
     });
+  });
+
+  it("keeps whether the trigger list was edited, so a retry still saves it", () => {
+    expect(parseCheckInForm(form({ ...valid, triggerListEdited: "yes" })).values.triggerListEdited).toBe(true);
+    expect(parseCheckInForm(form(valid)).values.triggerListEdited).toBe(false);
   });
 
   it("limits the trigger list and keeps the defaults when no list is sent", () => {

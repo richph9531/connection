@@ -31,6 +31,7 @@ export const checkInSchema = z.object({
     .array(triggerText)
     .max(TRIGGER_LIST_MAX, `You can have up to ${TRIGGER_LIST_MAX} triggers on your list.`)
     .transform(uniqueTriggers),
+  triggerListEdited: z.boolean(),
   note: z
     .string()
     .max(NOTE_MAX_LENGTH, `Notes can be up to ${NOTE_MAX_LENGTH} characters.`)
@@ -51,6 +52,7 @@ export function readCheckInForm(formData: FormData) {
     urgeLevel: String(formData.get("urgeLevel") ?? ""),
     triggers: formData.getAll("triggers").map(String),
     triggerOptions: readTriggerList(formData.get("triggerList")),
+    triggerListEdited: formData.get("triggerListEdited") === "yes",
     note: String(formData.get("note") ?? ""),
     shareWithPartner: formData.get("shareWithPartner") === "on",
   };
