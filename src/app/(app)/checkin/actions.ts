@@ -62,6 +62,20 @@ export async function saveCheckIn(_prev: CheckInState, formData: FormData): Prom
   if (error) {
     return { status: "error", message: "We couldn't save your check-in. Please try again.", values, submittedAt };
   }
+  // Only save the list when it was edited, so a stale tab can't undo changes made elsewhere.
+  const { error: listError } = result.data.triggerListEdited
+    ? await supabase
+        .from("member_triggers")
+        .upsert({ user_id: user.id, triggers: result.data.triggerOptions }, { onConflict: "user_id" })
+    : { error: null };
+  if (listError) {
+    return {
+      status: "error",
+      message: "Your check-in was saved, but we couldn't update your trigger list. Please try again.",
+      values,
+      submittedAt,
+    };
+  }
 
   revalidatePath("/checkin", "layout");
   return { status: "saved", values, submittedAt };

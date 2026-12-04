@@ -11,6 +11,7 @@ const input: ExportInput = {
     timezone: "Africa/Johannesburg",
     created_at: "2026-01-01T08:00:00Z",
   },
+  triggerList: ["stress", "Social media"],
   checkIns: [
     {
       date: "2026-02-02",
@@ -51,6 +52,7 @@ describe("buildMemberExport", () => {
     expect(result.exported_at).toBe("2026-03-01T12:00:00.000Z");
     expect(result.account.email).toBe("me@example.com");
     expect(result.profile.display_name).toBe("Hope");
+    expect(result.trigger_list).toEqual(["stress", "Social media"]);
     expect(result.check_ins).toHaveLength(2);
     expect(result.posts).toHaveLength(2);
     expect(result.comments).toHaveLength(1);

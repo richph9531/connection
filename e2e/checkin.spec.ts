@@ -71,3 +71,55 @@ test("a form left open from a previous day is not saved onto today", async ({ pa
   await page.reload();
   await expect(page.getByRole("button", { name: "Save check-in" })).toBeVisible();
 });
+
+test("a member adds and removes triggers, and the list stays for later check-ins", async ({ page }) => {
+  await joinAsNewMember(page);
+  await page.getByText("Yes", { exact: true }).click();
+  await page.getByLabel("Good").check({ force: true });
+
+  await page.getByRole("button", { name: "Edit my triggers" }).click();
+  await page.getByRole("button", { name: "Remove Conflict" }).click();
+  await page.getByLabel("New trigger").fill("Social media");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByLabel("New trigger").fill("social MEDIA");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.getByText("That trigger is already on your list.")).toBeVisible();
+  await page.getByText("Late-night phone").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "test-results/custom-triggers-editing.png" });
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByLabel("Social media")).toBeChecked();
+  await page.screenshot({ path: "test-results/custom-triggers.png", fullPage: true });
+
+  await page.getByRole("button", { name: "Save check-in" }).click();
+  await expect(page.getByRole("status")).toContainText("Check-in saved");
+
+  await page.reload();
+  await expect(page.getByLabel("Social media")).toBeChecked();
+  await expect(page.getByText("Conflict", { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("Stress")).not.toBeChecked();
+
+  await page.getByRole("link", { name: "History" }).click();
+  await page.getByRole("list", { name: "Your check-ins" }).getByRole("link").first().click();
+  await expect(page.getByText("Social media")).toBeVisible();
+});
+
+test("saving from an older tab does not undo trigger list changes", async ({ page, context }) => {
+  await joinAsNewMember(page);
+  const older = await context.newPage();
+  await older.goto("/checkin");
+
+  await page.getByText("Yes", { exact: true }).click();
+  await page.getByLabel("Good").check({ force: true });
+  await page.getByRole("button", { name: "Edit my triggers" }).click();
+  await page.getByRole("button", { name: "Remove Boredom" }).click();
+  await page.getByRole("button", { name: "Save check-in" }).click();
+  await expect(page.getByRole("status")).toContainText("Check-in saved");
+
+  await older.getByText("No", { exact: true }).click();
+  await older.getByLabel("Okay").check({ force: true });
+  await older.getByRole("button", { name: "Save check-in" }).click();
+  await expect(older.getByText("Check-in saved", { exact: false })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText("Boredom", { exact: true })).toHaveCount(0);
+});

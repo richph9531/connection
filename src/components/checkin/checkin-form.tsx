@@ -1,10 +1,19 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { MOODS, NOTE_MAX_LENGTH, TRIGGERS } from "@/lib/checkin/options";
+import {
+  MOODS,
+  NOTE_MAX_LENGTH,
+  sameTrigger,
+  TRIGGER_LIST_MAX,
+  TRIGGER_MAX_LENGTH,
+  triggerLabel,
+} from "@/lib/checkin/options";
 import type { CheckInFormValues } from "@/lib/checkin/schema";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +25,8 @@ const EMPTY: CheckInFormValues = {
   mood: "",
   urgeLevel: "0",
   triggers: [],
+  triggerOptions: [],
+  triggerListEdited: false,
   note: "",
   shareWithPartner: true,
 };
@@ -27,10 +38,12 @@ export function CheckInForm({
   action,
   date,
   initial,
+  triggerOptions,
 }: {
   action: Action;
   date: string;
   initial: CheckInFormValues | null;
+  triggerOptions: string[];
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const isUpdate = Boolean(initial) || state.status === "saved";
@@ -39,7 +52,7 @@ export function CheckInForm({
     <form action={formAction} className="flex flex-col gap-6">
       <input type="hidden" name="date" value={date} />
       {/* Remount after each submission so the fields show what was just sent, even after React resets the form. */}
-      <CheckInFields key={state.submittedAt ?? 0} initial={state.values ?? initial ?? EMPTY} />
+      <CheckInFields key={state.submittedAt ?? 0} initial={state.values ?? initial ?? { ...EMPTY, triggerOptions }} />
       {state.status === "error" && state.message && (
         <p role="alert" className="text-sm text-destructive">
           {state.message}
@@ -61,6 +74,40 @@ function CheckInFields({ initial }: { initial: CheckInFormValues }) {
   const [values, setValues] = useState(initial);
   const set = <K extends keyof CheckInFormValues>(key: K, value: CheckInFormValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }));
+  const [editingTriggers, setEditingTriggers] = useState(false);
+
+  const [newTrigger, setNewTrigger] = useState("");
+  const [triggerError, setTriggerError] = useState("");
+
+  function addTrigger() {
+    const label = newTrigger.trim();
+    if (!label) return;
+    if (values.triggerOptions.some((option) => sameTrigger(option, label))) {
+      setTriggerError("That trigger is already on your list.");
+      return;
+    }
+    if (values.triggerOptions.length >= TRIGGER_LIST_MAX) {
+      setTriggerError(`You can have up to ${TRIGGER_LIST_MAX} triggers on your list.`);
+      return;
+    }
+    setValues((current) => ({
+      ...current,
+      triggerOptions: [...current.triggerOptions, label],
+      triggers: [...current.triggers, label],
+      triggerListEdited: true,
+    }));
+    setNewTrigger("");
+    setTriggerError("");
+  }
+
+  function removeTrigger(value: string) {
+    setValues((current) => ({
+      ...current,
+      triggerOptions: current.triggerOptions.filter((option) => option !== value),
+      triggers: current.triggers.filter((trigger) => trigger !== value),
+      triggerListEdited: true,
+    }));
+  }
 
   return (
     <>
@@ -134,29 +181,95 @@ function CheckInFields({ initial }: { initial: CheckInFormValues }) {
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-medium">Any triggers today?</legend>
-        <p className="mb-1 text-xs text-muted-foreground">Choose any that apply, or none.</p>
+        <p className="mb-1 text-xs text-muted-foreground">
+          {editingTriggers
+            ? "Add or remove triggers. Changes are saved with this check-in and stay for the days after."
+            : "Choose any that apply, or none."}
+        </p>
+        <input type="hidden" name="triggerList" value={JSON.stringify(values.triggerOptions)} />
+        {values.triggerListEdited && <input type="hidden" name="triggerListEdited" value="yes" />}
         <div className="flex flex-wrap gap-2">
-          {TRIGGERS.map((trigger) => (
-            <label key={trigger.value} className={cn(choice, "h-9 rounded-full px-3")}>
-              <input
-                type="checkbox"
-                name="triggers"
-                value={trigger.value}
-                checked={values.triggers.includes(trigger.value)}
-                onChange={(event) =>
-                  set(
-                    "triggers",
-                    event.target.checked
-                      ? [...values.triggers, trigger.value]
-                      : values.triggers.filter((value) => value !== trigger.value),
-                  )
-                }
-                className="sr-only"
-              />
-              {trigger.label}
-            </label>
-          ))}
+          {values.triggerOptions.map((trigger) =>
+            editingTriggers ? (
+              <span
+                key={trigger}
+                className="inline-flex h-9 items-center gap-1 rounded-full border border-input bg-background pr-1 pl-3 text-sm font-medium"
+              >
+                {triggerLabel(trigger)}
+                {values.triggers.includes(trigger) && <input type="hidden" name="triggers" value={trigger} />}
+                <button
+                  type="button"
+                  aria-label={`Remove ${triggerLabel(trigger)}`}
+                  onClick={() => removeTrigger(trigger)}
+                  className="inline-flex size-7 items-center justify-center rounded-full hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  <X aria-hidden="true" className="size-4" />
+                </button>
+              </span>
+            ) : (
+              <label key={trigger} className={cn(choice, "h-9 rounded-full px-3")}>
+                <input
+                  type="checkbox"
+                  name="triggers"
+                  value={trigger}
+                  checked={values.triggers.includes(trigger)}
+                  onChange={(event) =>
+                    set(
+                      "triggers",
+                      event.target.checked
+                        ? [...values.triggers, trigger]
+                        : values.triggers.filter((value) => value !== trigger),
+                    )
+                  }
+                  className="sr-only"
+                />
+                {triggerLabel(trigger)}
+              </label>
+            ),
+          )}
+          {values.triggerOptions.length === 0 && (
+            <p className="text-sm text-muted-foreground">Your trigger list is empty.</p>
+          )}
         </div>
+        {editingTriggers && (
+          <div className="flex flex-col gap-1">
+            <div className="flex gap-2">
+              <Input
+                aria-label="New trigger"
+                placeholder="Add a trigger"
+                maxLength={TRIGGER_MAX_LENGTH}
+                value={newTrigger}
+                onChange={(event) => setNewTrigger(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    addTrigger();
+                  }
+                }}
+              />
+              <Button type="button" variant="outline" onClick={addTrigger}>
+                Add
+              </Button>
+            </div>
+            {triggerError && (
+              <p role="alert" className="text-xs text-destructive">
+                {triggerError}
+              </p>
+            )}
+          </div>
+        )}
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="self-start"
+          onClick={() => {
+            setEditingTriggers(!editingTriggers);
+            setTriggerError("");
+          }}
+        >
+          {editingTriggers ? "Done" : "Edit my triggers"}
+        </Button>
       </fieldset>
 
       <div className="flex flex-col gap-2">

@@ -10,12 +10,14 @@ export type CheckInRow = {
 };
 
 /** Turns a saved check-in into form values so today's check-in can be edited. */
-export function rowToFormValues(row: CheckInRow): CheckInFormValues {
+export function rowToFormValues(row: CheckInRow, triggerOptions: string[]): CheckInFormValues {
   return {
     clean: row.clean ? "yes" : "no",
     mood: String(row.mood),
     urgeLevel: String(row.urge_level),
     triggers: row.triggers,
+    triggerOptions,
+    triggerListEdited: false,
     note: row.note ?? "",
     shareWithPartner: row.share_with_partner,
   };

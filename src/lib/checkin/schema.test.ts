@@ -9,7 +9,15 @@ function form(fields: Record<string, string | string[]>) {
   return data;
 }
 
-const valid = { clean: "yes", mood: "4", urgeLevel: "3", triggers: ["stress", "boredom"], note: "  a good day  ", shareWithPartner: "on" };
+const valid = {
+  clean: "yes",
+  mood: "4",
+  urgeLevel: "3",
+  triggers: ["stress", "boredom"],
+  triggerList: JSON.stringify(["stress", "boredom", "conflict"]),
+  note: "  a good day  ",
+  shareWithPartner: "on",
+};
 
 describe("parseCheckInForm", () => {
   it("parses a complete check-in", () => {
@@ -19,6 +27,8 @@ describe("parseCheckInForm", () => {
       mood: 4,
       urgeLevel: 3,
       triggers: ["stress", "boredom"],
+      triggerOptions: ["stress", "boredom", "conflict"],
+      triggerListEdited: false,
       note: "a good day",
       shareWithPartner: true,
     });
@@ -43,8 +53,33 @@ describe("parseCheckInForm", () => {
     expect(parseCheckInForm(form({ ...valid, mood: "2.5" })).result.success).toBe(false);
     expect(parseCheckInForm(form({ ...valid, urgeLevel: "11" })).result.success).toBe(false);
     expect(parseCheckInForm(form({ ...valid, urgeLevel: "-1" })).result.success).toBe(false);
-    expect(parseCheckInForm(form({ ...valid, triggers: ["gambling"] })).result.success).toBe(false);
     expect(parseCheckInForm(form({ ...valid, note: "x".repeat(5001) })).result.success).toBe(false);
+  });
+
+  it("only accepts triggers from the member's own list", () => {
+    expect(parseCheckInForm(form({ ...valid, triggers: ["gambling"] })).result.error?.issues[0].message).toBe(
+      "Please choose triggers from your list.",
+    );
+    const custom = parseCheckInForm(form({ ...valid, triggers: ["Social media"], triggerList: '["stress", " Social media "]' }));
+    expect(custom.result.success && custom.result.data).toMatchObject({
+      triggers: ["Social media"],
+      triggerOptions: ["stress", "Social media"],
+    });
+  });
+
+  it("keeps whether the trigger list was edited, so a retry still saves it", () => {
+    expect(parseCheckInForm(form({ ...valid, triggerListEdited: "yes" })).values.triggerListEdited).toBe(true);
+    expect(parseCheckInForm(form(valid)).values.triggerListEdited).toBe(false);
+  });
+
+  it("limits the trigger list and keeps the defaults when no list is sent", () => {
+    const long = JSON.stringify(Array.from({ length: 31 }, (_, i) => `Trigger ${i}`));
+    expect(parseCheckInForm(form({ ...valid, triggers: [], triggerList: long })).result.success).toBe(false);
+    expect(parseCheckInForm(form({ ...valid, triggers: [], triggerList: "{not json" })).values.triggerOptions).toContain("stress");
+    const withoutList = form(valid);
+    withoutList.delete("triggerList");
+    expect(parseCheckInForm(withoutList).values.triggerOptions).toContain("late_night_phone");
+    expect(parseCheckInForm(form({ ...valid, triggers: [], triggerList: '["' + "x".repeat(41) + '"]' })).result.success).toBe(false);
   });
 
   it("removes duplicate triggers and keeps raw values for re-display", () => {
