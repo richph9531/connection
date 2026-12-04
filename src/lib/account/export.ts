@@ -42,6 +42,7 @@ export type ExportComment = {
 export type ExportInput = {
   email: string | null;
   profile: ExportProfile;
+  triggerList: string[];
   checkIns: ExportCheckIn[];
   posts: ExportPost[];
   comments: ExportComment[];
@@ -53,6 +54,7 @@ export type MemberExport = {
   about: string;
   account: { email: string | null };
   profile: ExportProfile;
+  trigger_list: string[];
   check_ins: ExportCheckIn[];
   posts: ExportPost[];
   comments: ExportComment[];
@@ -67,9 +69,10 @@ export function buildMemberExport(input: ExportInput, now: Date = new Date()): M
     format_version: EXPORT_FORMAT_VERSION,
     exported_at: now.toISOString(),
     about:
-      "Everything Connection stores about you: your profile, check-ins (including private notes), posts and comments. Keep this file somewhere safe.",
+      "Everything Connection stores about you: your profile, trigger list, check-ins (including private notes), posts and comments. Keep this file somewhere safe.",
     account: { email: input.email },
     profile: input.profile,
+    trigger_list: input.triggerList,
     check_ins: [...input.checkIns].sort((a, b) => a.date.localeCompare(b.date)),
     posts: byDate(input.posts),
     comments: byDate(input.comments),

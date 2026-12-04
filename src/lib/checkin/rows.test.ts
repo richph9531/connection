@@ -1,12 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { moodFor, triggerLabel } from "./options";
+import { DEFAULT_TRIGGER_LIST, moodFor, sameTrigger, triggerLabel, triggerOptionsFor, uniqueTriggers } from "./options";
 import { pageFromParam, rowToFormValues } from "./rows";
 
 describe("rowToFormValues", () => {
   it("maps a saved check-in back to form values", () => {
     expect(
-      rowToFormValues({ clean: false, mood: 2, urge_level: 7, triggers: ["conflict"], note: null, share_with_partner: false }),
-    ).toEqual({ clean: "no", mood: "2", urgeLevel: "7", triggers: ["conflict"], note: "", shareWithPartner: false });
+      rowToFormValues(
+        { clean: false, mood: 2, urge_level: 7, triggers: ["conflict"], note: null, share_with_partner: false },
+        ["conflict", "Social media"],
+      ),
+    ).toEqual({
+      clean: "no",
+      mood: "2",
+      urgeLevel: "7",
+      triggers: ["conflict"],
+      triggerOptions: ["conflict", "Social media"],
+      note: "",
+      shareWithPartner: false,
+    });
   });
 });
 
@@ -26,5 +37,22 @@ describe("options", () => {
     expect(moodFor(5)?.label).toBe("Great");
     expect(moodFor(9)).toBeUndefined();
     expect(triggerLabel("late_night_phone")).toBe("Late-night phone");
+  });
+});
+
+describe("member trigger lists", () => {
+  it("starts from the default list until the member saves their own", () => {
+    expect(triggerOptionsFor(null)).toEqual(DEFAULT_TRIGGER_LIST);
+    expect(triggerOptionsFor(["stress", "Social media"])).toEqual(["stress", "Social media"]);
+  });
+
+  it("keeps triggers already chosen today on the list", () => {
+    expect(triggerOptionsFor(["stress"], ["stress", "conflict"])).toEqual(["stress", "conflict"]);
+  });
+
+  it("treats triggers with the same label as the same, ignoring capitals", () => {
+    expect(sameTrigger("late_night_phone", "late-night PHONE")).toBe(true);
+    expect(sameTrigger("Stress", "stress")).toBe(true);
+    expect(uniqueTriggers(["stress", "Stress", "Gym"])).toEqual(["stress", "Gym"]);
   });
 });

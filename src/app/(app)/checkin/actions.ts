@@ -62,6 +62,17 @@ export async function saveCheckIn(_prev: CheckInState, formData: FormData): Prom
   if (error) {
     return { status: "error", message: "We couldn't save your check-in. Please try again.", values, submittedAt };
   }
+  const { error: listError } = await supabase
+    .from("member_triggers")
+    .upsert({ user_id: user.id, triggers: result.data.triggerOptions }, { onConflict: "user_id" });
+  if (listError) {
+    return {
+      status: "error",
+      message: "Your check-in was saved, but we couldn't update your trigger list. Please try again.",
+      values,
+      submittedAt,
+    };
+  }
 
   revalidatePath("/checkin", "layout");
   return { status: "saved", values, submittedAt };

@@ -1,5 +1,18 @@
 import { z } from "zod";
-import { NOTE_MAX_LENGTH, TRIGGER_VALUES } from "./options";
+import {
+  DEFAULT_TRIGGER_LIST,
+  NOTE_MAX_LENGTH,
+  sameTrigger,
+  TRIGGER_LIST_MAX,
+  TRIGGER_MAX_LENGTH,
+  uniqueTriggers,
+} from "./options";
+
+const triggerText = z
+  .string()
+  .trim()
+  .min(1, "Triggers can't be empty.")
+  .max(TRIGGER_MAX_LENGTH, `Triggers can be up to ${TRIGGER_MAX_LENGTH} characters.`);
 
 export const checkInSchema = z.object({
   clean: z.enum(["yes", "no"], "Please choose whether you stayed clean today.").transform((value) => value === "yes"),
@@ -13,15 +26,20 @@ export const checkInSchema = z.object({
     .int("Please choose an urge level.")
     .min(0, "Urge level goes from 0 to 10.")
     .max(10, "Urge level goes from 0 to 10."),
-  triggers: z
-    .array(z.enum(TRIGGER_VALUES, "Please choose triggers from the list."))
-    .transform((values) => [...new Set(values)]),
+  triggers: z.array(triggerText).transform(uniqueTriggers),
+  triggerOptions: z
+    .array(triggerText)
+    .max(TRIGGER_LIST_MAX, `You can have up to ${TRIGGER_LIST_MAX} triggers on your list.`)
+    .transform(uniqueTriggers),
   note: z
     .string()
     .max(NOTE_MAX_LENGTH, `Notes can be up to ${NOTE_MAX_LENGTH} characters.`)
     .transform((value) => value.trim() || null),
   shareWithPartner: z.boolean(),
-});
+}).refine(
+  (data) => data.triggers.every((value) => data.triggerOptions.some((option) => sameTrigger(option, value))),
+  { message: "Please choose triggers from your list.", path: ["triggers"] },
+);
 
 export type CheckInInput = z.output<typeof checkInSchema>;
 
@@ -32,9 +50,21 @@ export function readCheckInForm(formData: FormData) {
     mood: String(formData.get("mood") ?? ""),
     urgeLevel: String(formData.get("urgeLevel") ?? ""),
     triggers: formData.getAll("triggers").map(String),
+    triggerOptions: readTriggerList(formData.get("triggerList")),
     note: String(formData.get("note") ?? ""),
     shareWithPartner: formData.get("shareWithPartner") === "on",
   };
+}
+
+/** The member's edited trigger list arrives as JSON; a form without it keeps the defaults. */
+function readTriggerList(raw: FormDataEntryValue | null): string[] {
+  if (typeof raw !== "string") return DEFAULT_TRIGGER_LIST;
+  try {
+    const list: unknown = JSON.parse(raw);
+    return Array.isArray(list) ? list.map(String) : DEFAULT_TRIGGER_LIST;
+  } catch {
+    return DEFAULT_TRIGGER_LIST;
+  }
 }
 
 export type CheckInFormValues = ReturnType<typeof readCheckInForm>;

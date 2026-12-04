@@ -5,6 +5,7 @@ export const metadata = { title: "Privacy · Connection" };
 
 const VISIBILITY: { what: string; who: string }[] = [
   { what: "Your private journal notes", who: "Only you. Not your partner, not moderators, not other members." },
+  { what: "Your list of triggers to choose from", who: "Only you." },
   { what: "Your email address", who: "Nobody else. It is only used to send you login links." },
   { what: "Your display name", who: "Signed-in members of Connection." },
   { what: "Posts, comments and reactions", who: "Signed-in members of Connection." },
@@ -40,6 +41,7 @@ export default function PrivacyPage() {
           <li>Your email address, so we can send you a login link. There are no passwords.</li>
           <li>The display name, recovery start date and time zone you chose when you joined.</li>
           <li>Your daily check-ins: clean day, mood, urge level, triggers and any private note.</li>
+          <li>Your own list of triggers to choose from when you check in.</li>
           <li>Posts, comments and reactions you add to the community feed.</li>
           <li>Accountability partnerships, invites and reports.</li>
         </ul>

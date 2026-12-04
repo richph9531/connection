@@ -131,6 +131,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"member_triggers": {
+                  Row: {
+                    "triggers": (string)[],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "triggers": (string)[],"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "triggers"?: (string)[],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_triggers_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "member_directory"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "member_triggers_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"partnerships": {
                   Row: {
                     "created_at": string,"id": string,"partner_id": string,"requester_id": string,"status": Database["public"]['Enums']["partnership_status"],"updated_at": string

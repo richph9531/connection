@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CheckInForm } from "@/components/checkin/checkin-form";
 import { RelapseSupport } from "@/components/checkin/relapse-support";
 import { formatDay } from "@/lib/checkin/days";
+import { triggerOptionsFor } from "@/lib/checkin/options";
 import { rowToFormValues, type CheckInRow } from "@/lib/checkin/rows";
 import { todayIn } from "@/lib/dates";
 import { requireProfile } from "@/lib/profile";
@@ -10,12 +11,15 @@ import { restartStreak, saveCheckIn } from "./actions";
 export default async function CheckInPage() {
   const { supabase, user, profile } = await requireProfile();
   const today = todayIn(profile.timezone);
-  const { data: checkIn, error } = await supabase
-    .from("check_ins")
-    .select("clean, mood, urge_level, triggers, note, share_with_partner")
-    .eq("user_id", user.id)
-    .eq("date", today)
-    .maybeSingle();
+  const [{ data: checkIn, error }, { data: triggerList, error: listError }] = await Promise.all([
+    supabase
+      .from("check_ins")
+      .select("clean, mood, urge_level, triggers, note, share_with_partner")
+      .eq("user_id", user.id)
+      .eq("date", today)
+      .maybeSingle(),
+    supabase.from("member_triggers").select("triggers").eq("user_id", user.id).maybeSingle(),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -29,13 +33,14 @@ export default async function CheckInPage() {
         </Link>
       </div>
 
-      {error ? (
+      {error || listError ? (
         <p role="alert" className="rounded-lg bg-muted p-3 text-sm">
           We couldn&apos;t load today&apos;s check-in just now. Please refresh the page to try again.
         </p>
       ) : (
         <CheckInSection
           checkIn={checkIn}
+          triggerOptions={triggerOptionsFor(triggerList?.triggers, checkIn?.triggers)}
           today={today}
           streakStartsToday={(profile.recovery_start_date ?? today) >= today}
         />
@@ -46,10 +51,12 @@ export default async function CheckInPage() {
 
 function CheckInSection({
   checkIn,
+  triggerOptions,
   today,
   streakStartsToday,
 }: {
   checkIn: CheckInRow | null;
+  triggerOptions: string[];
   today: string;
   streakStartsToday: boolean;
 }) {
@@ -65,7 +72,12 @@ function CheckInSection({
           : "How did today go? This takes less than a minute."}
       </p>
 
-      <CheckInForm action={saveCheckIn} date={today} initial={checkIn ? rowToFormValues(checkIn) : null} />
+      <CheckInForm
+        action={saveCheckIn}
+        date={today}
+        initial={checkIn ? rowToFormValues(checkIn, triggerOptions) : null}
+        triggerOptions={triggerOptions}
+      />
     </>
   );
 }
