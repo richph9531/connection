@@ -1,14 +1,17 @@
 import { AppHeader } from "@/components/layout/app-header";
 import { Button } from "@/components/ui/button";
+import { toNavAlerts } from "@/lib/nav/alerts";
 import { requireProfile } from "@/lib/profile";
 import { navItemsFor } from "@/lib/routes";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { profile } = await requireProfile();
+  const { supabase, profile } = await requireProfile();
+  const { data: alerts } = await supabase.rpc("nav_alerts").maybeSingle();
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-4">
       <AppHeader
         items={navItemsFor(profile.role)}
+        alerts={toNavAlerts(alerts)}
         account={
           <>
             <span data-testid="display-name" className="truncate">

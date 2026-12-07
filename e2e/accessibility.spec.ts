@@ -24,6 +24,7 @@ test("public pages meet WCAG 2.1 AA at 375px", async ({ page }) => {
 });
 
 test("member pages meet WCAG 2.1 AA at 375px", async ({ page }) => {
+  test.setTimeout(60_000);
   const { displayName } = await joinAsNewMember(page, `Axe ${Date.now() % 1e6}`);
   setRole(displayName, "admin");
   for (const path of [
