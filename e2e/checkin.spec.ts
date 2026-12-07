@@ -13,8 +13,8 @@ test("a member checks in, edits it, sees history and can start a fresh streak", 
   await page.getByLabel("Urge level").fill("3");
   await page.getByText("Stress", { exact: true }).click();
   await page.getByText("Late-night phone", { exact: true }).click();
-  await page.getByLabel("Private journal note (optional)").fill("Went for a walk instead.");
-  await expect(page.getByLabel("Share this check-in with my accountability partner")).toBeChecked();
+  await page.getByLabel("Private note").fill("Went for a walk instead.");
+  await expect(page.getByLabel("Share with my accountability partner")).toBeChecked();
   await page.mouse.move(0, 0);
   await page.screenshot({ path: "test-results/checkin-375.png", fullPage: true, animations: "disabled" });
   await page.getByRole("button", { name: "Save check-in" }).click();
@@ -25,11 +25,11 @@ test("a member checks in, edits it, sees history and can start a fresh streak", 
   await page.reload();
   await expect(page.getByLabel("Urge level")).toHaveValue("3");
   await expect(page.getByLabel("Good")).toBeChecked();
-  await expect(page.getByLabel("Private journal note (optional)")).toHaveValue("Went for a walk instead.");
+  await expect(page.getByLabel("Private note")).toHaveValue("Went for a walk instead.");
 
   // Edit today's check-in: a hard day gets a compassionate message and a fresh-start offer.
   await page.getByText("No", { exact: true }).click();
-  await page.getByLabel("Share this check-in with my accountability partner").uncheck();
+  await page.getByLabel("Share with my accountability partner").uncheck();
   await page.getByRole("button", { name: "Update check-in" }).click();
   const support = page.getByTestId("relapse-support");
   await expect(support).toContainText("Every day is a fresh start");
@@ -131,18 +131,20 @@ test("a half-filled check-in survives leaving the page and refreshing, with hear
   await page.getByText("Boredom", { exact: true }).click();
   await page.getByText("Self-pity", { exact: true }).click();
   await page.getByText("Comfort", { exact: true }).click();
-  await page.getByLabel("Private journal note (optional)").fill("Halfway through");
+  await page.getByLabel("Private note").fill("Halfway through");
 
   await page.getByRole("link", { name: "History" }).click();
   await expect(page.getByRole("heading", { name: "Check-in history" })).toBeVisible();
   await page.goBack();
-  await expect(page.getByLabel("Private journal note (optional)")).toHaveValue("Halfway through");
+  await expect(page.getByLabel("Private note")).toHaveValue("Halfway through");
   await page.reload();
-  await expect(page.getByLabel("Private journal note (optional)")).toHaveValue("Halfway through");
+  await expect(page.getByLabel("Private note")).toHaveValue("Halfway through");
   await expect(page.getByLabel("Self-pity")).toBeChecked();
   await expect(page.getByLabel("Comfort")).toBeChecked();
   await expect(page.getByLabel("Boredom")).toBeChecked();
   await expect(page.getByLabel("No", { exact: true })).toBeChecked();
+  // Full-page captures draw the sticky save button mid-page; pin it to the end for the screenshot.
+  await page.addStyleTag({ content: "button[type=submit] { position: static !important; }" });
   await page.screenshot({ path: "test-results/heart-idols.png", fullPage: true });
 
   await page.getByRole("button", { name: "Save check-in" }).click();
@@ -153,9 +155,9 @@ test("a half-filled check-in survives leaving the page and refreshing, with hear
   await expect(page.getByText("Comfort")).toBeVisible();
 
   await page.goto("/checkin");
-  await page.getByLabel("Private journal note (optional)").fill("Changed my mind");
+  await page.getByLabel("Private note").fill("Changed my mind");
   await page.reload();
-  await expect(page.getByLabel("Private journal note (optional)")).toHaveValue("Changed my mind");
+  await expect(page.getByLabel("Private note")).toHaveValue("Changed my mind");
   await page.getByRole("button", { name: "Update check-in" }).click();
   await expect(page.getByText("Check-in saved", { exact: false })).toBeVisible();
   const stored = await page.evaluate(() => Object.keys(sessionStorage).filter((key) => key.includes("checkin-draft")));

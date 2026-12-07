@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseCheckInForm } from "./schema";
+import { heartIdolLabel } from "./options";
 
 function form(fields: Record<string, string | string[]>) {
   const data = new FormData();
@@ -73,6 +74,13 @@ describe("parseCheckInForm", () => {
     expect(parseCheckInForm(form({ ...valid, heartIdols: ["greed"] })).result.success).toBe(false);
     const { result } = parseCheckInForm(form({ ...valid, heartIdols: ["anger", "anger"] }));
     expect(result.success && result.data.heartIdols).toEqual(["anger"]);
+  });
+
+  it("keeps retired heart idols that a check-in already recorded", () => {
+    const { result } = parseCheckInForm(form({ ...valid, heartIdols: ["status"] }));
+    expect(result.success && result.data.heartIdols).toEqual(["status"]);
+    expect(heartIdolLabel("power")).toBe("Power/Control");
+    expect(heartIdolLabel("control")).toBe("Control");
   });
 
   it("keeps whether the trigger list was edited, so a retry still saves it", () => {

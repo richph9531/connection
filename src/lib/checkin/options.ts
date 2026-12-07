@@ -63,28 +63,30 @@ export function triggerOptionsFor(
 
 export const HEART_IDOL_GROUPS = [
   {
-    title: "Hurting-heart drivers",
-    description:
-      "Anger, fear, self-pity or discontentment pushing you to seek relief or escape.",
+    title: "Hurting heart",
+    description: "seeking relief or escape",
     idols: [
       { value: "anger", label: "Anger" },
       { value: "fear", label: "Fear" },
       { value: "self_pity", label: "Self-pity" },
       { value: "discontentment", label: "Discontentment" },
     ],
+    retired: [],
   },
   {
-    title: "Hungering-heart drivers",
-    description:
-      "Cravings for comfort, power, control, flattery, status, pleasure or self-reward.",
+    title: "Hungering heart",
+    description: "craving comfort or reward",
     idols: [
-      { value: "comfort", label: "Comfort" },
-      { value: "power", label: "Power" },
-      { value: "control", label: "Control" },
+      { value: "self_reward", label: "Self-reward" },
       { value: "flattery", label: "Flattery" },
+      { value: "power", label: "Power/Control" },
+      { value: "comfort", label: "Comfort" },
+    ],
+    // No longer offered, but past and today's check-ins may have recorded them.
+    retired: [
+      { value: "control", label: "Control" },
       { value: "status", label: "Status" },
       { value: "pleasure", label: "Pleasure" },
-      { value: "self_reward", label: "Self-reward" },
     ],
   },
 ] as const;
@@ -102,8 +104,18 @@ export const HEART_IDOL_VALUES = HEART_IDOLS.map((idol) => idol.value) as [
   ...HeartIdol[],
 ];
 
+const RETIRED_HEART_IDOLS: readonly { value: string; label: string }[] = HEART_IDOL_GROUPS.flatMap(
+  (group): readonly { value: string; label: string }[] => group.retired,
+);
+
+/** Every value a check-in may hold: the current idols plus retired ones kept by earlier check-ins. */
+export const STORED_HEART_IDOL_VALUES = [...HEART_IDOL_VALUES, ...RETIRED_HEART_IDOLS.map((idol) => idol.value)] as [
+  string,
+  ...string[],
+];
+
 export function heartIdolLabel(value: string): string {
-  return HEART_IDOLS.find((idol) => idol.value === value)?.label ?? value;
+  return [...HEART_IDOLS, ...RETIRED_HEART_IDOLS].find((idol) => idol.value === value)?.label ?? value;
 }
 
 export const NOTE_MAX_LENGTH = 5000;
