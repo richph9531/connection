@@ -3,7 +3,7 @@ import { isPublicPath, navItemsFor } from "./routes";
 
 describe("isPublicPath", () => {
   it("allows public pages and auth routes", () => {
-    for (const path of ["/", "/login", "/help", "/privacy", "/auth/callback", "/auth/confirm"]) {
+    for (const path of ["/", "/login", "/help", "/privacy", "/health", "/auth/callback", "/auth/confirm"]) {
       expect(isPublicPath(path)).toBe(true);
     }
   });
