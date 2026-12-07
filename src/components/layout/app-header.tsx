@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { refreshNavAlerts } from "@/app/(app)/nav-actions";
 import { BrandMark } from "@/components/layout/brand-mark";
+import { LinkPending, Spinner } from "@/components/layout/link-pending";
 import { Button } from "@/components/ui/button";
 import { dottedHrefs, type NavAlerts, sectionFor } from "@/lib/nav/alerts";
 import type { NavItem } from "@/lib/routes";
@@ -46,6 +47,8 @@ export function AppHeader({
       current = false;
     };
   }, [pathname]);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const activeHref = pendingHref ?? items.find((item) => pathname.startsWith(item.href))?.href;
   const dotted = dottedHrefs(alerts, pathname).filter((href) => items.some((item) => item.href === href));
   return (
     <header
@@ -74,8 +77,9 @@ export function AppHeader({
         aria-controls="main-menu"
         onClick={() => setOpen(!open)}
       >
-        {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+        {pendingHref ? <Spinner /> : open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         Menu
+        {pendingHref && <span className="sr-only">, loading</span>}
         {dotted.length > 0 && <NewDot />}
       </Button>
       <nav
@@ -91,11 +95,16 @@ export function AppHeader({
             aria-current={pathname.startsWith(item.href) ? "page" : undefined}
             className={cn(
               "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary",
-              pathname.startsWith(item.href) && "bg-primary text-primary-foreground hover:bg-primary",
+              item.href === activeHref && "bg-primary text-primary-foreground hover:bg-primary",
             )}
           >
             {item.label}
             {dotted.includes(item.href) && <NewDot />}
+            <LinkPending
+              onChange={(pending) =>
+                setPendingHref((current) => (pending ? item.href : current === item.href ? null : current))
+              }
+            />
           </Link>
         ))}
       </nav>

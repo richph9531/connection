@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LinkPending } from "@/components/layout/link-pending";
 import { cn } from "@/lib/utils";
 import type { ModerationTab } from "@/lib/moderation/roles";
 
@@ -13,11 +14,12 @@ export function ModerationTabs({ tabs, current }: { tabs: ModerationTab[]; curre
           href={`/moderation?tab=${tab}`}
           aria-current={tab === current ? "page" : undefined}
           className={cn(
-            "rounded-md px-3 py-2 text-center text-sm font-medium text-muted-foreground",
+            "inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground",
             tab === current && "bg-background text-foreground shadow-xs",
           )}
         >
           {LABELS[tab]}
+          <LinkPending />
         </Link>
       ))}
     </nav>
