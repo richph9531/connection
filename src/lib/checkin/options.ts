@@ -76,13 +76,10 @@ export const HEART_IDOL_GROUPS = [
     title: "Hungering heart",
     description: "craving comfort or reward",
     idols: [
-      { value: "comfort", label: "Comfort" },
-      { value: "power", label: "Power" },
-      { value: "control", label: "Control" },
-      { value: "flattery", label: "Flattery" },
-      { value: "status", label: "Status" },
-      { value: "pleasure", label: "Pleasure" },
       { value: "self_reward", label: "Self-reward" },
+      { value: "flattery", label: "Flattery" },
+      { value: "power", label: "Power/Control" },
+      { value: "comfort", label: "Comfort" },
     ],
   },
 ] as const;
@@ -100,8 +97,15 @@ export const HEART_IDOL_VALUES = HEART_IDOLS.map((idol) => idol.value) as [
   ...HeartIdol[],
 ];
 
+/** No longer offered, but past check-ins may have recorded them. */
+const RETIRED_HEART_IDOL_LABELS: Record<string, string> = {
+  control: "Control",
+  status: "Status",
+  pleasure: "Pleasure",
+};
+
 export function heartIdolLabel(value: string): string {
-  return HEART_IDOLS.find((idol) => idol.value === value)?.label ?? value;
+  return HEART_IDOLS.find((idol) => idol.value === value)?.label ?? RETIRED_HEART_IDOL_LABELS[value] ?? value;
 }
 
 export const NOTE_MAX_LENGTH = 5000;
