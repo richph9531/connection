@@ -47,7 +47,10 @@ create trigger profiles_stamp_joined_at
 
 -- When the partner-visible part of a check-in last changed while shared. Private-note edits leave it alone.
 alter table public.check_ins add column shared_at timestamptz;
+-- Backfill without touching updated_at, which members' exports report as the last edit time.
+alter table public.check_ins disable trigger check_ins_touch_updated_at;
 update public.check_ins set shared_at = updated_at where share_with_partner;
+alter table public.check_ins enable trigger check_ins_touch_updated_at;
 
 create function public.stamp_shared_at() returns trigger
 language plpgsql set search_path = '' as $$
