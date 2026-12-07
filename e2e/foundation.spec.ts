@@ -37,14 +37,26 @@ test("a login link works in a different browser from the one that asked for it",
   await fetch(`${process.env.MAILPIT_URL ?? "http://127.0.0.1:54324"}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`, {
     method: "DELETE",
   });
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Email me a login link" }).click();
-  await expect(page.getByRole("status")).toContainText("Check your email");
+  // Supabase ignores a login request made within a second of the previous email
+  // (max_frequency), and the form says "Check your email" either way. So if no
+  // email shows up, ask again instead of waiting for one that was never sent.
+  let link: string | undefined;
+  for (let attempt = 1; !link; attempt++) {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(email);
+    await page.getByRole("button", { name: "Email me a login link" }).click();
+    await expect(page.getByRole("status")).toContainText("Check your email");
+    try {
+      link = await getMagicLink(email, 6_000);
+    } catch (error) {
+      if (attempt >= 4) throw error;
+      await page.waitForTimeout(1_500);
+    }
+  }
 
   const otherBrowser = await browser.newContext();
   const other = await otherBrowser.newPage();
-  await other.goto(await getMagicLink(email));
+  await other.goto(link);
   await expect(other).toHaveURL(/\/checkin/);
   await expect(other.getByTestId("display-name")).toHaveText(displayName);
   await otherBrowser.close();

@@ -16,7 +16,7 @@ export async function createInvite(): Promise<string> {
 }
 
 /** Reads the latest magic link sent to an address from the local Mailpit inbox. */
-export async function getMagicLink(email: string): Promise<string> {
+export async function getMagicLink(email: string, timeout = 15_000): Promise<string> {
   let link: string | undefined;
   await expect
     .poll(
@@ -28,7 +28,7 @@ export async function getMagicLink(email: string): Promise<string> {
         link = (message.Text as string).match(/https?:\/\/\S+\/auth\/confirm\S+/)?.[0];
         return Boolean(link);
       },
-      { timeout: 15_000 },
+      { timeout },
     )
     .toBe(true);
   return link!.replace(/[)\]]+$/, "");
