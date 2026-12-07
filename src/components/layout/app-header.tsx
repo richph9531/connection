@@ -3,16 +3,50 @@
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { refreshNavAlerts } from "@/app/(app)/nav-actions";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { Button } from "@/components/ui/button";
+import { dottedHrefs, type NavAlerts, sectionFor } from "@/lib/nav/alerts";
 import type { NavItem } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
-export function AppHeader({ items, account }: { items: NavItem[]; account: React.ReactNode }) {
+function NewDot() {
+  return (
+    <>
+      <span aria-hidden="true" data-testid="new-dot" className="size-2 shrink-0 rounded-full bg-red-600" />
+      <span className="sr-only">, new</span>
+    </>
+  );
+}
+
+export function AppHeader({
+  items,
+  account,
+  alerts: initialAlerts,
+}: {
+  items: NavItem[];
+  account: React.ReactNode;
+  alerts: NavAlerts;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const [alerts, setAlerts] = useState(initialAlerts);
+  const firstLoad = useRef(true);
+  useEffect(() => {
+    const skip = firstLoad.current && !sectionFor(pathname);
+    firstLoad.current = false;
+    if (skip) return;
+    let current = true;
+    refreshNavAlerts(pathname)
+      .then((next) => current && setAlerts(next))
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [pathname]);
+  const dotted = dottedHrefs(alerts, pathname).filter((href) => items.some((item) => item.href === href));
   return (
     <header
       className="flex flex-wrap items-center gap-x-2 gap-y-3 rounded-2xl bg-card/70 p-3 shadow-sm ring-1 ring-border backdrop-blur"
@@ -42,6 +76,7 @@ export function AppHeader({ items, account }: { items: NavItem[]; account: React
       >
         {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         Menu
+        {dotted.length > 0 && <NewDot />}
       </Button>
       <nav
         id="main-menu"
@@ -55,11 +90,12 @@ export function AppHeader({ items, account }: { items: NavItem[]; account: React
             onClick={() => setOpen(false)}
             aria-current={pathname.startsWith(item.href) ? "page" : undefined}
             className={cn(
-              "whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary",
+              "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary",
               pathname.startsWith(item.href) && "bg-primary text-primary-foreground hover:bg-primary",
             )}
           >
             {item.label}
+            {dotted.includes(item.href) && <NewDot />}
           </Link>
         ))}
       </nav>

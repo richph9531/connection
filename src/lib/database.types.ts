@@ -131,6 +131,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"member_seen": {
+                  Row: {
+                    "area": string,"seen_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area": string,"seen_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "area"?: string,"seen_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_seen_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "member_directory"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "member_seen_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"member_triggers": {
                   Row: {
                     "triggers": (string)[],"updated_at": string,"user_id": string
@@ -354,6 +380,14 @@ isOneToOne: false
                            },
 "is_moderator":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"mark_seen":
+{ Args: { "section": string }; Returns: undefined
+                           },
+"nav_alerts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "community": boolean,"moderation": boolean,"partner_request": boolean,"partner_update": boolean
+            }[]
                            },
 "partner_check_ins":
 { Args: { "partner": string,"since"?: string }; Returns: {

@@ -1,0 +1,69 @@
+-- When each member last opened a menu section, so the menu can show a dot for anything newer.
+create table public.member_seen (
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  area text not null check (area in ('partner', 'community', 'moderation')),
+  seen_at timestamptz not null default now(),
+  primary key (user_id, area)
+);
+
+alter table public.member_seen enable row level security;
+revoke all on public.member_seen from anon, authenticated;
+grant select on public.member_seen to authenticated;
+
+create policy "Own seen times" on public.member_seen for select to authenticated
+  using (user_id = auth.uid());
+
+-- Records that the signed-in member has just opened a section; the time always comes from the server.
+create function public.mark_seen(section text) returns void
+language sql security definer set search_path = '' as $$
+  insert into public.member_seen (user_id, area, seen_at)
+  select auth.uid(), section, now()
+  where public.is_member()
+  on conflict (user_id, area) do update set seen_at = excluded.seen_at;
+$$;
+
+-- Which menu items need a dot for the signed-in member. Sections never opened count from when the member joined.
+create function public.nav_alerts()
+returns table (partner_request boolean, partner_update boolean, community boolean, moderation boolean)
+language sql stable security definer set search_path = '' as $$
+  with me as (
+    select id, created_at from public.profiles where id = auth.uid()
+  ),
+  seen as (
+    select
+      coalesce(max(s.seen_at) filter (where s.area = 'partner'), me.created_at) as partner,
+      coalesce(max(s.seen_at) filter (where s.area = 'community'), me.created_at) as community,
+      coalesce(max(s.seen_at) filter (where s.area = 'moderation'), me.created_at) as moderation
+    from me left join public.member_seen s on s.user_id = me.id
+    group by me.created_at
+  )
+  select
+    exists (
+      select 1 from public.partnerships p
+      where p.partner_id = me.id and p.status = 'pending'
+    ),
+    exists (
+      select 1 from public.partnerships p
+      join public.check_ins c
+        on c.user_id = case when p.requester_id = me.id then p.partner_id else p.requester_id end
+      where p.status = 'active'
+        and me.id in (p.requester_id, p.partner_id)
+        and c.share_with_partner
+        and c.updated_at > seen.partner
+    ),
+    exists (
+      select 1 from public.posts po
+      where po.author_id <> me.id and po.removed_at is null and po.created_at > seen.community
+    ),
+    public.is_moderator() and (
+      exists (select 1 from public.reports r where r.status = 'open')
+      or exists (
+        select 1 from public.profiles pr
+        where pr.id <> me.id and pr.display_name is not null and pr.created_at > seen.moderation
+      )
+    )
+  from me, seen;
+$$;
+
+revoke execute on function public.mark_seen(text), public.nav_alerts() from anon, public;
+grant execute on function public.mark_seen(text), public.nav_alerts() to authenticated;
