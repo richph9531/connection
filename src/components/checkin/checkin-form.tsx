@@ -1,7 +1,7 @@
 "use client";
 
-import { Pencil, X } from "lucide-react";
-import { type SetStateAction, useActionState, useEffect, useState } from "react";
+import { Lock, Pencil, X } from "lucide-react";
+import { type ReactNode, type SetStateAction, useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,7 +19,12 @@ import {
 import type { CheckInFormValues } from "@/lib/checkin/schema";
 import { cn } from "@/lib/utils";
 
-type State = { status?: "saved" | "error"; message?: string; values?: CheckInFormValues; submittedAt?: number };
+type State = {
+  status?: "saved" | "error";
+  message?: string;
+  values?: CheckInFormValues;
+  submittedAt?: number;
+};
 type Action = (prev: State, formData: FormData) => Promise<State>;
 
 const EMPTY: CheckInFormValues = {
@@ -53,7 +58,10 @@ export function CheckInForm({
   const [state, formAction, pending] = useActionState(action, {});
   const isUpdate = Boolean(initial) || state.status === "saved";
   // The last values the server accepted: drafts record changes against these, not against a rejected attempt.
-  const [saved, setSaved] = useState({ at: 0, values: initial ?? { ...EMPTY, triggerOptions } });
+  const [saved, setSaved] = useState({
+    at: 0,
+    values: initial ?? { ...EMPTY, triggerOptions },
+  });
   if (state.status === "saved" && state.values && state.submittedAt !== saved.at) {
     setSaved({ at: state.submittedAt ?? 0, values: state.values });
   }
@@ -63,7 +71,7 @@ export function CheckInForm({
   }, [draftKey, state.status, state.submittedAt]);
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form action={formAction} className="flex flex-col gap-4">
       <input type="hidden" name="date" value={date} />
       {/* Remount after each submission so the fields show what was just sent, even after React resets the form. */}
       <CheckInFields
@@ -80,10 +88,10 @@ export function CheckInForm({
       )}
       {state.status === "saved" && !pending && (
         <p role="status" className="rounded-lg bg-muted p-3 text-sm">
-          Check-in saved. Thank you for showing up for yourself today.
+          Check-in saved. Well done for showing up today.
         </p>
       )}
-      <Button type="submit" size="lg" className="h-11 text-base" disabled={pending}>
+      <Button type="submit" size="lg" className="sticky bottom-3 h-12 text-base shadow-lg" disabled={pending}>
         {pending ? "Saving…" : isUpdate ? "Update check-in" : "Save check-in"}
       </Button>
     </form>
@@ -153,91 +161,91 @@ function CheckInFields({
     }));
   }
 
+  const chip = cn(choice, "h-9 rounded-full px-3");
+  const toggle = (key: "triggers" | "heartIdols", value: string, on: boolean) =>
+    set(key, on ? [...values[key], value] : values[key].filter((item) => item !== value));
+
   return (
     <>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">Did you stay clean today?</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {(["yes", "no"] as const).map((option) => (
-            <label key={option} className={cn(choice, "h-11")}>
-              <input
-                type="radio"
-                name="clean"
-                value={option}
-                required
-                checked={values.clean === option}
-                onChange={() => set("clean", option)}
-                className="sr-only"
-              />
-              {option === "yes" ? "Yes" : "No"}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <Section title="Today">
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-sm font-medium">Did you stay clean today?</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(["yes", "no"] as const).map((option) => (
+              <label key={option} className={cn(choice, "h-11")}>
+                <input
+                  type="radio"
+                  name="clean"
+                  value={option}
+                  required
+                  checked={values.clean === option}
+                  onChange={() => set("clean", option)}
+                  className="sr-only"
+                />
+                {option === "yes" ? "Yes" : "No"}
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">How is your mood?</legend>
-        <div className="grid grid-cols-5 gap-1.5">
-          {MOODS.map((mood) => (
-            <label key={mood.value} className={cn(choice, "h-16 flex-col gap-0.5 px-0.5")}>
-              <input
-                type="radio"
-                name="mood"
-                value={mood.value}
-                required
-                checked={values.mood === String(mood.value)}
-                onChange={() => set("mood", String(mood.value))}
-                className="sr-only"
-              />
-              <span aria-hidden className="text-2xl leading-none">
-                {mood.face}
-              </span>
-              <span className="text-[0.7rem] leading-tight">{mood.label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-sm font-medium">Mood</legend>
+          <div className="grid grid-cols-5 gap-1.5">
+            {MOODS.map((mood) => (
+              <label key={mood.value} className={cn(choice, "h-16 flex-col gap-0.5 px-0.5")}>
+                <input
+                  type="radio"
+                  name="mood"
+                  value={mood.value}
+                  required
+                  checked={values.mood === String(mood.value)}
+                  onChange={() => set("mood", String(mood.value))}
+                  className="sr-only"
+                />
+                <span aria-hidden className="text-2xl leading-none">
+                  {mood.face}
+                </span>
+                <span className="text-[0.7rem] leading-tight">{mood.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <Label htmlFor="urgeLevel">Urge level</Label>
-          <span aria-hidden className="text-sm font-semibold tabular-nums">
-            {values.urgeLevel} / 10
-          </span>
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="urgeLevel">Urge level</Label>
+            <span aria-hidden className="text-sm font-semibold tabular-nums">
+              {values.urgeLevel} / 10
+            </span>
+          </div>
+          <input
+            id="urgeLevel"
+            name="urgeLevel"
+            type="range"
+            min={0}
+            max={10}
+            step={1}
+            aria-valuetext={`${values.urgeLevel} out of 10`}
+            value={values.urgeLevel}
+            onChange={(event) => set("urgeLevel", event.target.value)}
+            className="h-8 w-full accent-primary"
+          />
+          <div className="flex justify-between text-xs text-muted-foreground" aria-hidden>
+            <span>None</span>
+            <span>Very strong</span>
+          </div>
         </div>
-        <input
-          id="urgeLevel"
-          name="urgeLevel"
-          type="range"
-          min={0}
-          max={10}
-          step={1}
-          aria-valuetext={`${values.urgeLevel} out of 10`}
-          value={values.urgeLevel}
-          onChange={(event) => set("urgeLevel", event.target.value)}
-          className="h-8 w-full accent-primary"
-        />
-        <div className="flex justify-between text-xs text-muted-foreground" aria-hidden>
-          <span>0 · none</span>
-          <span>10 · very strong</span>
-        </div>
-      </div>
+      </Section>
 
-      <div className="flex flex-col gap-1">
-        <h2 className="text-sm font-medium">Any triggers today?</h2>
-        <p className="text-xs text-muted-foreground">Choose any that apply, or none.</p>
-      </div>
-
-      <fieldset className="flex flex-col gap-2">
-        <legend className="sr-only">Surface Level</legend>
-        <div className="flex items-center justify-between gap-2">
-          <span aria-hidden="true" className="text-sm font-semibold">
-            Surface Level
-          </span>
+      <Section
+        title="Triggers"
+        hint="Optional"
+        action={
           <Button
             type="button"
             variant={editingTriggers ? "default" : "outline"}
             size="sm"
+            aria-label={editingTriggers ? "Done editing triggers" : "Edit my triggers"}
             onClick={() => {
               setEditingTriggers(!editingTriggers);
               setTriggerError("");
@@ -247,157 +255,173 @@ function CheckInFields({
               "Done"
             ) : (
               <>
-                <Pencil aria-hidden="true" /> Edit my triggers
+                <Pencil aria-hidden="true" /> Edit
               </>
             )}
           </Button>
-        </div>
-        {editingTriggers && (
-          <p className="text-xs text-muted-foreground">
-            Add or remove triggers. Changes are saved with this check-in and stay for the days after.
-          </p>
-        )}
-        <input type="hidden" name="triggerList" value={JSON.stringify(values.triggerOptions)} />
-        {values.triggerListEdited && <input type="hidden" name="triggerListEdited" value="yes" />}
-        <div className="flex flex-wrap gap-2">
-          {values.triggerOptions.map((trigger) =>
-            editingTriggers ? (
-              <span
-                key={trigger}
-                className="inline-flex h-9 items-center gap-1 rounded-full border border-input bg-background pr-1 pl-3 text-sm font-medium"
-              >
-                {triggerLabel(trigger)}
-                {values.triggers.includes(trigger) && <input type="hidden" name="triggers" value={trigger} />}
-                <button
-                  type="button"
-                  aria-label={`Remove ${triggerLabel(trigger)}`}
-                  onClick={() => removeTrigger(trigger)}
-                  className="inline-flex size-7 items-center justify-center rounded-full hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        }
+      >
+        <fieldset className="flex flex-col gap-2">
+          <legend className={group}>Surface level</legend>
+          {editingTriggers && <p className="text-xs text-muted-foreground">Changes apply from today onwards.</p>}
+          <input type="hidden" name="triggerList" value={JSON.stringify(values.triggerOptions)} />
+          {values.triggerListEdited && <input type="hidden" name="triggerListEdited" value="yes" />}
+          <div className="flex flex-wrap gap-2">
+            {values.triggerOptions.map((trigger) =>
+              editingTriggers ? (
+                <span
+                  key={trigger}
+                  className="inline-flex h-9 items-center gap-1 rounded-full border border-input bg-background pr-1 pl-3 text-sm font-medium"
                 >
-                  <X aria-hidden="true" className="size-4" />
-                </button>
-              </span>
-            ) : (
-              <label key={trigger} className={cn(choice, "h-9 rounded-full px-3")}>
-                <input
-                  type="checkbox"
-                  name="triggers"
-                  value={trigger}
-                  checked={values.triggers.includes(trigger)}
-                  onChange={(event) =>
-                    set(
-                      "triggers",
-                      event.target.checked
-                        ? [...values.triggers, trigger]
-                        : values.triggers.filter((value) => value !== trigger),
-                    )
-                  }
-                  className="sr-only"
-                />
-                {triggerLabel(trigger)}
-              </label>
-            ),
-          )}
-          {values.triggerOptions.length === 0 && (
-            <p className="text-sm text-muted-foreground">Your trigger list is empty.</p>
-          )}
-        </div>
-        {editingTriggers && (
-          <div className="flex flex-col gap-1">
-            <div className="flex gap-2">
-              <Input
-                aria-label="New trigger"
-                placeholder="Add a trigger"
-                maxLength={TRIGGER_MAX_LENGTH}
-                value={newTrigger}
-                onChange={(event) => setNewTrigger(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    addTrigger();
-                  }
-                }}
-              />
-              <Button type="button" variant="outline" onClick={addTrigger}>
-                Add
-              </Button>
-            </div>
-            {triggerError && (
-              <p role="alert" className="text-xs text-destructive">
-                {triggerError}
-              </p>
-            )}
-          </div>
-        )}
-      </fieldset>
-
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-1 text-sm font-semibold">Heart Idols</legend>
-        {HEART_IDOL_GROUPS.map((group) => (
-          <fieldset key={group.title} className="flex flex-col gap-2">
-            <legend className="text-sm font-medium">{group.title}</legend>
-            <p className="text-xs text-muted-foreground">{group.description}</p>
-            <div className="flex flex-wrap gap-2">
-              {group.idols.map((idol) => (
-                <label key={idol.value} className={cn(choice, "h-9 rounded-full px-3")}>
+                  {triggerLabel(trigger)}
+                  {values.triggers.includes(trigger) && <input type="hidden" name="triggers" value={trigger} />}
+                  <button
+                    type="button"
+                    aria-label={`Remove ${triggerLabel(trigger)}`}
+                    onClick={() => removeTrigger(trigger)}
+                    className="inline-flex size-7 items-center justify-center rounded-full hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  >
+                    <X aria-hidden="true" className="size-4" />
+                  </button>
+                </span>
+              ) : (
+                <label key={trigger} className={chip}>
                   <input
                     type="checkbox"
-                    name="heartIdols"
-                    value={idol.value}
-                    checked={values.heartIdols.includes(idol.value)}
-                    onChange={(event) =>
-                      set(
-                        "heartIdols",
-                        event.target.checked
-                          ? [...values.heartIdols, idol.value]
-                          : values.heartIdols.filter((value) => value !== idol.value),
-                      )
-                    }
+                    name="triggers"
+                    value={trigger}
+                    checked={values.triggers.includes(trigger)}
+                    onChange={(event) => toggle("triggers", trigger, event.target.checked)}
                     className="sr-only"
                   />
-                  {idol.label}
+                  {triggerLabel(trigger)}
                 </label>
-              ))}
+              ),
+            )}
+            {values.triggerOptions.length === 0 && (
+              <p className="text-sm text-muted-foreground">Your trigger list is empty.</p>
+            )}
+          </div>
+          {editingTriggers && (
+            <div className="flex flex-col gap-1">
+              <div className="flex gap-2">
+                <Input
+                  aria-label="New trigger"
+                  placeholder="Add a trigger"
+                  maxLength={TRIGGER_MAX_LENGTH}
+                  value={newTrigger}
+                  onChange={(event) => setNewTrigger(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      addTrigger();
+                    }
+                  }}
+                />
+                <Button type="button" variant="outline" onClick={addTrigger}>
+                  Add
+                </Button>
+              </div>
+              {triggerError && (
+                <p role="alert" className="text-xs text-destructive">
+                  {triggerError}
+                </p>
+              )}
             </div>
-          </fieldset>
-        ))}
-      </fieldset>
+          )}
+        </fieldset>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="note">Private journal note (optional)</Label>
-        <Textarea
-          id="note"
-          name="note"
-          rows={4}
-          maxLength={NOTE_MAX_LENGTH}
-          value={values.note}
-          onChange={(event) => set("note", event.target.value)}
-          aria-describedby="note-hint"
-        />
-        <p id="note-hint" className="text-xs text-muted-foreground">
-          Only you can see this. It is never shared, not even with your partner.
-        </p>
-      </div>
+        <fieldset className="flex flex-col gap-3 border-t pt-4">
+          <legend className={cn(group, "float-left mb-1 w-full")}>Heart idols</legend>
+          {HEART_IDOL_GROUPS.map((idols) => (
+            <fieldset key={idols.title} className="flex flex-col gap-2">
+              <legend className="mb-2 text-sm">
+                <span className="font-medium">{idols.title}</span>{" "}
+                <span className="text-muted-foreground">· {idols.description}</span>
+              </legend>
+              <div className="flex flex-wrap gap-2">
+                {idols.idols.map((idol) => (
+                  <label key={idol.value} className={chip}>
+                    <input
+                      type="checkbox"
+                      name="heartIdols"
+                      value={idol.value}
+                      checked={values.heartIdols.includes(idol.value)}
+                      onChange={(event) => toggle("heartIdols", idol.value, event.target.checked)}
+                      className="sr-only"
+                    />
+                    {idol.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+        </fieldset>
+      </Section>
 
-      <div className="flex items-start gap-3">
-        <input
-          id="shareWithPartner"
-          name="shareWithPartner"
-          type="checkbox"
-          checked={values.shareWithPartner}
-          onChange={(event) => set("shareWithPartner", event.target.checked)}
-          aria-describedby="share-hint"
-          className="mt-0.5 size-5 shrink-0 accent-primary"
-        />
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="shareWithPartner" className="leading-snug">
-            Share this check-in with my accountability partner
+      <Section title="Journal" hint="Optional">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="note" className="gap-1.5">
+            <Lock aria-hidden="true" className="size-3.5" /> Private note
           </Label>
-          <p id="share-hint" className="text-xs text-muted-foreground">
-            Your partner sees whether you stayed clean, your mood, urge level, triggers and heart idols. Never your note.
-          </p>
+          <Textarea
+            id="note"
+            name="note"
+            rows={3}
+            maxLength={NOTE_MAX_LENGTH}
+            placeholder="Only you can see this."
+            value={values.note}
+            onChange={(event) => set("note", event.target.value)}
+          />
         </div>
-      </div>
+
+        <div className="flex items-start gap-3">
+          <input
+            id="shareWithPartner"
+            name="shareWithPartner"
+            type="checkbox"
+            checked={values.shareWithPartner}
+            onChange={(event) => set("shareWithPartner", event.target.checked)}
+            aria-describedby="share-hint"
+            className="mt-0.5 size-5 shrink-0 accent-primary"
+          />
+          <div className="flex flex-col gap-0.5">
+            <Label htmlFor="shareWithPartner" className="leading-snug">
+              Share with my accountability partner
+            </Label>
+            <p id="share-hint" className="text-xs text-muted-foreground">
+              Everything except your note.
+            </p>
+          </div>
+        </div>
+      </Section>
     </>
+  );
+}
+
+const group = "text-xs font-semibold tracking-wide text-muted-foreground uppercase";
+
+function Section({
+  title,
+  hint,
+  action,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-5 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+      <div className="flex min-h-8 items-center justify-between gap-2">
+        <h2 className="text-base font-semibold">
+          {title}
+          {hint && <span className="ml-2 text-xs font-normal text-muted-foreground">{hint}</span>}
+        </h2>
+        {action}
+      </div>
+      {children}
+    </section>
   );
 }

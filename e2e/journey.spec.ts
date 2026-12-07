@@ -18,7 +18,7 @@ test("two members use every part of Connection together", async ({ browser, page
   await page.getByText("Yes", { exact: true }).click();
   await page.getByLabel("Good").check({ force: true });
   await page.getByLabel("Urge level").fill("2");
-  await page.getByLabel("Private journal note (optional)").fill(`ann secret ${stamp}`);
+  await page.getByLabel("Private note").fill(`ann secret ${stamp}`);
   await page.getByRole("button", { name: "Save check-in" }).click();
   await expect(page.getByRole("status")).toContainText("Check-in saved");
 

@@ -26,7 +26,10 @@ export default async function CheckInPage() {
       <div className="flex items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Daily check-in</h1>
-          <p className="text-sm text-muted-foreground">{formatDay(today)}</p>
+          <p className="text-sm text-muted-foreground">
+            {formatDay(today)}
+            {checkIn && <span className="font-medium text-primary"> · Checked in ✓</span>}
+          </p>
         </div>
         <Link href="/checkin/history" className="text-sm font-medium underline underline-offset-4">
           History
@@ -68,12 +71,6 @@ function CheckInSection({
       {checkIn && !checkIn.clean && (
         <RelapseSupport streakStartsToday={streakStartsToday} restartStreak={restartStreak} />
       )}
-
-      <p className="text-sm text-muted-foreground">
-        {checkIn
-          ? "You've checked in today. You can update it until the end of the day."
-          : "How did today go? This takes less than a minute."}
-      </p>
 
       <CheckInForm
         key={draftKey}

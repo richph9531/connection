@@ -63,9 +63,8 @@ export function triggerOptionsFor(
 
 export const HEART_IDOL_GROUPS = [
   {
-    title: "Hurting-heart drivers",
-    description:
-      "Anger, fear, self-pity or discontentment pushing you to seek relief or escape.",
+    title: "Hurting heart",
+    description: "seeking relief or escape",
     idols: [
       { value: "anger", label: "Anger" },
       { value: "fear", label: "Fear" },
@@ -74,9 +73,8 @@ export const HEART_IDOL_GROUPS = [
     ],
   },
   {
-    title: "Hungering-heart drivers",
-    description:
-      "Cravings for comfort, power, control, flattery, status, pleasure or self-reward.",
+    title: "Hungering heart",
+    description: "craving comfort or reward",
     idols: [
       { value: "comfort", label: "Comfort" },
       { value: "power", label: "Power" },
