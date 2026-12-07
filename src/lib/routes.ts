@@ -1,4 +1,4 @@
-export const PUBLIC_PATHS = ["/", "/login", "/help", "/privacy"];
+export const PUBLIC_PATHS = ["/", "/login", "/help", "/privacy", "/health"];
 
 export function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.includes(pathname) || pathname.startsWith("/auth/");
