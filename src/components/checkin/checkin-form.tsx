@@ -39,6 +39,12 @@ const EMPTY: CheckInFormValues = {
   shareWithPartner: true,
 };
 
+// Ice blue (0) to red hot (10), used for the gauge handle.
+function urgeColor(level: number): string {
+  const hue = 200 - (Math.min(Math.max(level, 0), 10) / 10) * 200;
+  return `hsl(${hue} 85% 55%)`;
+}
+
 const choice =
   "flex cursor-pointer items-center justify-center rounded-lg border border-input bg-background text-sm font-medium transition-colors select-none hover:bg-muted has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-checked:hover:bg-primary/90 has-focus-visible:ring-3 has-focus-visible:ring-ring/50";
 
@@ -228,7 +234,8 @@ function CheckInFields({
             aria-valuetext={`${values.urgeLevel} out of 10`}
             value={values.urgeLevel}
             onChange={(event) => set("urgeLevel", event.target.value)}
-            className="h-8 w-full accent-primary"
+            style={{ "--urge-color": urgeColor(Number(values.urgeLevel)) } as React.CSSProperties}
+            className="urge-gauge w-full"
           />
           <div className="flex justify-between text-xs text-muted-foreground" aria-hidden>
             <span>None</span>

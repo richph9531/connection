@@ -134,3 +134,34 @@
     @apply font-sans;
   }
 }
+/* Temperature gauge for the check-in urge level: ice blue -> red hot. */
+.urge-gauge {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 1rem;
+  border-radius: 9999px;
+  background: linear-gradient(to right, #bfe6ff, #7fd1c7 25%, #f5e07a 50%, #f59e42 75%, #e5301f);
+  border: 1px solid oklch(0 0 0 / 15%);
+  cursor: pointer;
+}
+.urge-gauge::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  background: var(--urge-color, #7fd1c7);
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px oklch(0 0 0 / 35%);
+}
+.urge-gauge::-moz-range-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background: var(--urge-color, #7fd1c7);
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px oklch(0 0 0 / 35%);
+}
+.urge-gauge:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
