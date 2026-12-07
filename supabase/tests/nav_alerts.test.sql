@@ -1,7 +1,7 @@
 -- Menu "new" dots: nav_alerts() and mark_seen(). Run with: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(18);
 
 create or replace function pg_temp.login_as(uid uuid) returns void language sql as $$
   select set_config('role', 'authenticated', true),
@@ -40,6 +40,17 @@ select throws_ok(
   $$ insert into public.member_seen (user_id, area, seen_at) values (auth.uid(), 'community', now() + interval '1 year') $$,
   '42501', null, 'members cannot write seen times directly'
 );
+
+select pg_temp.logout();
+insert into public.invites (code) values ('TEST-N-D');
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000009d4', 'nd@test.dev', '{"invite_code":"TEST-N-D"}');
+update public.profiles set created_at = now() - interval '2 hours' where id = '00000000-0000-0000-0000-0000000009d4';
+select is((select joined_at from public.profiles where id = '00000000-0000-0000-0000-0000000009d4'), null,
+  'a member who has not chosen a name has not joined yet');
+update public.profiles set display_name = 'Nav D' where id = '00000000-0000-0000-0000-0000000009d4';
+select is((select joined_at from public.profiles where id = '00000000-0000-0000-0000-0000000009d4'), now(),
+  'finishing onboarding counts as joining, even after a slow signup');
 
 select pg_temp.login_as('00000000-0000-0000-0000-0000000009c3');
 select is((select count(*)::int from public.member_seen), 0, 'members cannot read other members'' seen times');

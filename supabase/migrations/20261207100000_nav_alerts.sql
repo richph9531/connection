@@ -22,6 +22,29 @@ language sql security definer set search_path = '' as $$
   on conflict (user_id, area) do update set seen_at = excluded.seen_at;
 $$;
 
+-- When a member finished onboarding (chose a display name). Signup creates the profile earlier.
+alter table public.profiles add column joined_at timestamptz;
+update public.profiles set joined_at = created_at where display_name is not null;
+
+create function public.stamp_joined_at() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if tg_op = 'UPDATE' then
+    new.joined_at := old.joined_at;
+  else
+    new.joined_at := null;
+  end if;
+  if new.display_name is not null and new.joined_at is null then
+    new.joined_at := now();
+  end if;
+  return new;
+end;
+$$;
+
+create trigger profiles_stamp_joined_at
+  before insert or update on public.profiles
+  for each row execute function public.stamp_joined_at();
+
 -- Which menu items need a dot for the signed-in member. Sections never opened count from when the member joined.
 create function public.nav_alerts()
 returns table (partner_request boolean, partner_update boolean, community boolean, moderation boolean)
@@ -59,11 +82,12 @@ language sql stable security definer set search_path = '' as $$
       exists (select 1 from public.reports r where r.status = 'open')
       or exists (
         select 1 from public.profiles pr
-        where pr.id <> me.id and pr.display_name is not null and pr.created_at > seen.moderation
+        where pr.id <> me.id and pr.joined_at > seen.moderation
       )
     )
   from me, seen;
 $$;
 
 revoke execute on function public.mark_seen(text), public.nav_alerts() from anon, public;
+revoke execute on function public.stamp_joined_at() from anon, authenticated, public;
 grant execute on function public.mark_seen(text), public.nav_alerts() to authenticated;
