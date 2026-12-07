@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "check_ins": {
                   Row: {
-                    "clean": boolean,"created_at": string,"date": string,"heart_idols": (string)[],"id": string,"mood": number,"note": string | null,"share_with_partner": boolean,"triggers": (string)[],"updated_at": string,"urge_level": number,"user_id": string
+                    "clean": boolean,"created_at": string,"date": string,"heart_idols": (string)[],"id": string,"mood": number,"note": string | null,"share_with_partner": boolean,"shared_at": string | null,"triggers": (string)[],"updated_at": string,"urge_level": number,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "clean": boolean,"created_at"?: string,"date": string,"heart_idols"?: (string)[],"id"?: string,"mood": number,"note"?: string | null,"share_with_partner"?: boolean,"triggers"?: (string)[],"updated_at"?: string,"urge_level": number,"user_id": string
+                    "clean": boolean,"created_at"?: string,"date": string,"heart_idols"?: (string)[],"id"?: string,"mood": number,"note"?: string | null,"share_with_partner"?: boolean,"shared_at"?: string | null,"triggers"?: (string)[],"updated_at"?: string,"urge_level": number,"user_id": string
                   }
                   Update: {
-                    "clean"?: boolean,"created_at"?: string,"date"?: string,"heart_idols"?: (string)[],"id"?: string,"mood"?: number,"note"?: string | null,"share_with_partner"?: boolean,"triggers"?: (string)[],"updated_at"?: string,"urge_level"?: number,"user_id"?: string
+                    "clean"?: boolean,"created_at"?: string,"date"?: string,"heart_idols"?: (string)[],"id"?: string,"mood"?: number,"note"?: string | null,"share_with_partner"?: boolean,"shared_at"?: string | null,"triggers"?: (string)[],"updated_at"?: string,"urge_level"?: number,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -261,14 +261,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"display_name": string | null,"id": string,"longest_streak": number,"recovery_start_date": string | null,"role": Database["public"]['Enums']["member_role"],"timezone": string
+                    "created_at": string,"display_name": string | null,"id": string,"joined_at": string | null,"longest_streak": number,"recovery_start_date": string | null,"role": Database["public"]['Enums']["member_role"],"timezone": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name"?: string | null,"id": string,"longest_streak"?: number,"recovery_start_date"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"timezone"?: string
+                    "created_at"?: string,"display_name"?: string | null,"id": string,"joined_at"?: string | null,"longest_streak"?: number,"recovery_start_date"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"timezone"?: string
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string | null,"id"?: string,"longest_streak"?: number,"recovery_start_date"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"timezone"?: string
+                    "created_at"?: string,"display_name"?: string | null,"id"?: string,"joined_at"?: string | null,"longest_streak"?: number,"recovery_start_date"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"timezone"?: string
                   }
                   Relationships: [
                     

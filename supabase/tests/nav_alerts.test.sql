@@ -76,6 +76,10 @@ select is((select partner_update from public.nav_alerts()), false, 'opening Part
 select pg_temp.logout();
 update public.member_seen set seen_at = now() - interval '1 hour'
   where user_id = '00000000-0000-0000-0000-0000000009a1' and area = 'partner';
+set local session_replication_role = replica; -- skip triggers to backdate the share
+update public.check_ins set shared_at = now() - interval '2 hours'
+  where user_id = '00000000-0000-0000-0000-0000000009c3';
+set local session_replication_role = origin;
 select pg_temp.login_as('00000000-0000-0000-0000-0000000009c3');
 update public.check_ins set note = 'more private words' where user_id = auth.uid();
 select pg_temp.login_as('00000000-0000-0000-0000-0000000009a1');
