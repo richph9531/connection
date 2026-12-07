@@ -45,6 +45,32 @@ create trigger profiles_stamp_joined_at
   before insert or update on public.profiles
   for each row execute function public.stamp_joined_at();
 
+-- When the partner-visible part of a check-in last changed while shared. Private-note edits leave it alone.
+alter table public.check_ins add column shared_at timestamptz;
+update public.check_ins set shared_at = updated_at where share_with_partner;
+
+create function public.stamp_shared_at() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if not new.share_with_partner then
+    new.shared_at := null;
+  elsif tg_op = 'INSERT' then
+    new.shared_at := now();
+  elsif not old.share_with_partner
+    or (new.date, new.clean, new.mood, new.urge_level, new.triggers, new.heart_idols)
+       is distinct from (old.date, old.clean, old.mood, old.urge_level, old.triggers, old.heart_idols) then
+    new.shared_at := now();
+  else
+    new.shared_at := old.shared_at;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger check_ins_stamp_shared_at
+  before insert or update on public.check_ins
+  for each row execute function public.stamp_shared_at();
+
 -- Which menu items need a dot for the signed-in member. Sections never opened count from when the member joined.
 create function public.nav_alerts()
 returns table (partner_request boolean, partner_update boolean, community boolean, moderation boolean)
@@ -71,8 +97,7 @@ language sql stable security definer set search_path = '' as $$
         on c.user_id = case when p.requester_id = me.id then p.partner_id else p.requester_id end
       where p.status = 'active'
         and me.id in (p.requester_id, p.partner_id)
-        and c.share_with_partner
-        and c.updated_at > seen.partner
+        and c.shared_at > seen.partner
     ),
     exists (
       select 1 from public.posts po
@@ -89,5 +114,5 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 revoke execute on function public.mark_seen(text), public.nav_alerts() from anon, public;
-revoke execute on function public.stamp_joined_at() from anon, authenticated, public;
+revoke execute on function public.stamp_joined_at(), public.stamp_shared_at() from anon, authenticated, public;
 grant execute on function public.mark_seen(text), public.nav_alerts() to authenticated;

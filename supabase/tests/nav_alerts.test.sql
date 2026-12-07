@@ -1,7 +1,7 @@
 -- Menu "new" dots: nav_alerts() and mark_seen(). Run with: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(20);
 
 create or replace function pg_temp.login_as(uid uuid) returns void language sql as $$
   select set_config('role', 'authenticated', true),
@@ -76,6 +76,14 @@ select is((select partner_update from public.nav_alerts()), false, 'opening Part
 select pg_temp.logout();
 update public.member_seen set seen_at = now() - interval '1 hour'
   where user_id = '00000000-0000-0000-0000-0000000009a1' and area = 'partner';
+select pg_temp.login_as('00000000-0000-0000-0000-0000000009c3');
+update public.check_ins set note = 'more private words' where user_id = auth.uid();
+select pg_temp.login_as('00000000-0000-0000-0000-0000000009a1');
+select is((select partner_update from public.nav_alerts()), false, 'editing only the private note never dots Partner');
+select pg_temp.login_as('00000000-0000-0000-0000-0000000009c3');
+update public.check_ins set mood = 2 where user_id = auth.uid();
+select pg_temp.login_as('00000000-0000-0000-0000-0000000009a1');
+select is((select partner_update from public.nav_alerts()), true, 'changing a shared answer dots Partner');
 select pg_temp.login_as('00000000-0000-0000-0000-0000000009c3');
 update public.check_ins set share_with_partner = false where user_id = auth.uid();
 select pg_temp.login_as('00000000-0000-0000-0000-0000000009a1');
