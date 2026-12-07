@@ -76,8 +76,9 @@ describe("parseCheckInForm", () => {
     expect(result.success && result.data.heartIdols).toEqual(["anger"]);
   });
 
-  it("no longer accepts retired heart idols but still labels them in history", () => {
-    expect(parseCheckInForm(form({ ...valid, heartIdols: ["status"] })).result.success).toBe(false);
+  it("keeps retired heart idols that a check-in already recorded", () => {
+    const { result } = parseCheckInForm(form({ ...valid, heartIdols: ["status"] }));
+    expect(result.success && result.data.heartIdols).toEqual(["status"]);
     expect(heartIdolLabel("power")).toBe("Power/Control");
     expect(heartIdolLabel("control")).toBe("Control");
   });

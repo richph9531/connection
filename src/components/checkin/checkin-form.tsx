@@ -340,7 +340,10 @@ function CheckInFields({
                 <span className="text-muted-foreground">· {idols.description}</span>
               </legend>
               <div className="flex flex-wrap gap-2">
-                {idols.idols.map((idol) => (
+                {[
+                  ...idols.idols,
+                  ...idols.retired.filter((idol) => saved.heartIdols.includes(idol.value)),
+                ].map((idol) => (
                   <label key={idol.value} className={chip}>
                     <input
                       type="checkbox"

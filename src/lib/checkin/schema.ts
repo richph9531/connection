@@ -1,9 +1,9 @@
 import { z } from "zod";
 import {
   DEFAULT_TRIGGER_LIST,
-  HEART_IDOL_VALUES,
   NOTE_MAX_LENGTH,
   sameTrigger,
+  STORED_HEART_IDOL_VALUES,
   TRIGGER_LIST_MAX,
   TRIGGER_MAX_LENGTH,
   uniqueTriggers,
@@ -34,7 +34,7 @@ export const checkInSchema = z.object({
     .transform(uniqueTriggers),
   triggerListEdited: z.boolean(),
   heartIdols: z
-    .array(z.enum(HEART_IDOL_VALUES, "Please choose heart idols from the list."))
+    .array(z.enum(STORED_HEART_IDOL_VALUES, "Please choose heart idols from the list."))
     .transform((values) => [...new Set(values)]),
   note: z
     .string()
