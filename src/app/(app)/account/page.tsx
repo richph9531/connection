@@ -36,7 +36,7 @@ export default async function AccountPage() {
           <CardTitle>
             <h2>Your recovery journey</h2>
           </CardTitle>
-          <CardDescription>Only you can see these dates. Your partner sees day counts, never dates.</CardDescription>
+          <CardDescription>Only you can see these dates. Your partner sees only day counts (journey length, current streak and best streak).</CardDescription>
         </CardHeader>
         <CardContent>
           <RecoveryDatesForm

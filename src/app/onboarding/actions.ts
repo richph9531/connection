@@ -24,7 +24,8 @@ export async function completeOnboarding(_prev: OnboardingState, formData: FormD
   if (!user) redirect("/login");
 
   // Members who already chose a display name (before the journey dates existed) only answer the dates.
-  const { data: existing } = await supabase.from("profiles").select("display_name").eq("id", user.id).single();
+  const { data: existing, error: existingError } = await supabase.from("profiles").select("display_name").eq("id", user.id).single();
+  if (existingError) return { message: "Something went wrong. Please try again.", values };
   const hasName = Boolean(existing?.display_name);
 
   const name = hasName ? null : displayNameSchema.safeParse(values.displayName);
