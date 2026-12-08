@@ -18,6 +18,9 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
     env:
       SUPABASE_PROJECT_REF: oebhdzugvqcqghyksius
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -26,18 +29,23 @@ jobs:
       VERCEL_PROJECT_ID: prj_bMlH0qNpXi8yxZC1xVudfPvVA3Iy
       SITE_URL: https://joinconnection.co.za
     steps:
+      # Always deploy the current main, and only once its own CI has passed. A stale CI run that
+      # replaced a pending deploy still ships the latest green main, and never rolls production back.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-      # A rerun of CI on an older commit, or a run queued behind a newer merge, must not roll production back.
-      - name: Only deploy the latest main
+          ref: main
+      - name: Check main has passed CI
         id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch --depth=1 origin main
-          if [ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ]; then
+          sha=$(git rev-parse HEAD)
+          ci=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$sha" --event push --limit 1 --json conclusion --jq '.[0].conclusion // ""')
+          if [ "$ci" = success ]; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "Deploying ${sha::7}"
           else
-            echo "::notice::Skipping: $(git rev-parse --short HEAD) is no longer the latest main"
+            echo "::notice::Skipping: CI for ${sha::7} is '${ci:-pending}'. Its own CI run will trigger the deploy."
           fi
       - uses: supabase/setup-cli@v1
         if: steps.latest.outputs.deploy == 'true'
