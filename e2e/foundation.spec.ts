@@ -69,11 +69,11 @@ test("onboarding keeps the chosen date and time zone when the name is taken", as
 
   await startJoining(page);
   await page.getByLabel("Display name").fill(displayName.toUpperCase());
-  await page.getByLabel("When did your current recovery start?").fill("2026-01-15");
+  await page.getByLabel("When did your recovery journey start?").fill("2026-01-15");
   await page.getByLabel("Your time zone").selectOption("Africa/Johannesburg");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("That name is already taken")).toBeVisible();
-  await expect(page.getByLabel("When did your current recovery start?")).toHaveValue("2026-01-15");
+  await expect(page.getByLabel("When did your recovery journey start?")).toHaveValue("2026-01-15");
   await expect(page.getByLabel("Your time zone")).toHaveValue("Africa/Johannesburg");
 
   await page.getByLabel("Display name").fill(`${displayName} 2`);

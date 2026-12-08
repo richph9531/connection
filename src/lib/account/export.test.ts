@@ -6,11 +6,11 @@ const input: ExportInput = {
   profile: {
     display_name: "Hope",
     role: "member",
-    recovery_start_date: "2026-01-01",
-    longest_streak: 12,
     timezone: "Africa/Johannesburg",
     created_at: "2026-01-01T08:00:00Z",
   },
+  recovery: { journeyStart: "2026-01-01", lastFall: "2026-01-20" },
+  today: "2026-03-01",
   triggerList: ["stress", "Social media"],
   checkIns: [
     {
@@ -58,6 +58,30 @@ describe("buildMemberExport", () => {
     expect(result.check_ins).toHaveLength(2);
     expect(result.posts).toHaveLength(2);
     expect(result.comments).toHaveLength(1);
+  });
+
+  it("includes the recovery journey and every streak", () => {
+    expect(result.format_version).toBe(2);
+    expect(result.recovery).toEqual({
+      journey_start_date: "2026-01-01",
+      last_fall_date: "2026-01-20",
+      fall_dates: ["2026-01-20", "2026-02-01"],
+      streaks: [
+        { start: "2026-01-01", end: "2026-01-19", length: 18, ongoing: false },
+        { start: "2026-01-21", end: "2026-01-31", length: 11, ongoing: false },
+        { start: "2026-02-02", end: "2026-03-01", length: 28, ongoing: true },
+      ],
+      current_streak: 28,
+      best_streak: 28,
+    });
+  });
+
+  it("no longer carries the old streak columns on the profile", () => {
+    expect(Object.keys(result.profile)).toEqual(["display_name", "role", "timezone", "created_at"]);
+  });
+
+  it("has no recovery block until the member enters their dates", () => {
+    expect(buildMemberExport({ ...input, recovery: null }, now).recovery).toBeNull();
   });
 
   it("keeps private notes for the member's own copy", () => {

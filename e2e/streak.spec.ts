@@ -19,7 +19,7 @@ test("a member sees their streak, calendar and can share a milestone", async ({ 
   await navTo(page, "Progress");
   await expect(page.getByRole("heading", { name: "Your progress" })).toBeVisible();
   await expect(page.getByTestId("current-streak")).toHaveText("8 days");
-  await expect(page.getByTestId("longest-streak")).toHaveText("8 days");
+  await expect(page.getByTestId("best-streak")).toHaveText("8 days");
   await expect(page.getByText("6 days to your 14-day milestone.")).toBeVisible();
   await expect(page.locator('[data-milestone="7"]')).toHaveAttribute("data-reached", "true");
   await expect(page.locator('[data-milestone="14"]')).toHaveAttribute("data-reached", "false");
@@ -62,7 +62,50 @@ test("a new member on day one gets an encouraging start", async ({ page }) => {
   await joinAsNewMember(page);
   await page.goto("/streak");
   await expect(page.getByTestId("current-streak")).toHaveText("0 days");
-  await expect(page.getByText("Every day is a fresh start")).toBeVisible();
+  await expect(page.getByTestId("journey-days")).toHaveText("0 days");
+  await expect(page.getByText("Day one. Welcome.")).toBeVisible();
+  await expect(page.getByText("Your new streak starts tomorrow.")).toBeVisible();
   await expect(page.getByTestId("milestone-card")).toHaveCount(0);
-  await expect(page.getByText("1 day to your 1-day milestone.")).toBeVisible();
+  await expect(page.getByText("1 day to your first milestone.")).toBeVisible();
+});
+
+test("a member sees their journey, best streak, history and badges", async ({ page }) => {
+  const today = todayIn(TIME_ZONE);
+  await joinWithStartDate(page, addDays(today, -30), TIME_ZONE, addDays(today, -10));
+  await page.goto("/streak");
+  await expect(page.getByTestId("journey-days")).toHaveText("30 days");
+  await expect(page.getByTestId("current-streak")).toHaveText("10 days");
+  await expect(page.getByTestId("best-streak")).toHaveText("19 days");
+  await expect(page.getByTestId("beat-best").getByRole("progressbar")).toHaveAccessibleName(
+    "Progress toward beating your best streak",
+  );
+  await expect(page.getByTestId("beat-best")).toContainText("10 days to beat 19");
+  const history = page.getByRole("list", { name: "Streaks, oldest first" });
+  await expect(history.getByRole("listitem")).toHaveCount(2);
+  await expect(history.getByRole("listitem").last()).toContainText("(current)");
+  await expect(page.locator('[data-badge="journey-30"]')).toHaveAttribute("data-earned", "true");
+  await expect(page.locator('[data-badge="journey-365"]')).toHaveAttribute("data-earned", "false");
+  // A fall more than a week ago keeps the usual order: journey, current, best.
+  await expect(page.getByTestId("fresh-start")).toHaveCount(0);
+  const current = await page.getByTestId("current-streak").boundingBox();
+  const best = await page.getByTestId("best-streak").boundingBox();
+  expect(current!.y).toBeLessThan(best!.y);
+  const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(pageWidth).toBeLessThanOrEqual(375);
+});
+
+test("after a fall the page leads with the journey and best streak, and badges stay", async ({ page }) => {
+  const today = todayIn(TIME_ZONE);
+  const displayName = await joinWithStartDate(page, addDays(today, -30), TIME_ZONE);
+  addCheckIn(displayName, today, false);
+  await page.goto("/streak");
+  await expect(page.getByTestId("fresh-start")).toContainText("Your journey is 30 days. A fresh start is part of it.");
+  await expect(page.getByTestId("journey-days")).toHaveText("30 days");
+  await expect(page.getByTestId("current-streak")).toHaveText("0 days");
+  await expect(page.getByTestId("best-streak")).toHaveText("29 days");
+  const current = await page.getByTestId("current-streak").boundingBox();
+  const best = await page.getByTestId("best-streak").boundingBox();
+  expect(best!.y).toBeLessThan(current!.y);
+  await expect(page.locator('[data-badge="journey-30"]')).toHaveAttribute("data-earned", "true");
+  await expect(page.getByText(/\b(lost|failed|reset)\b/i)).toHaveCount(0);
 });

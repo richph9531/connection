@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { joinWithRecoveryStart } from "./checkin-helpers";
-import { joinAsNewMember } from "./helpers";
+import { joinAsNewMember, navTo } from "./helpers";
 
-test.use({ viewport: { width: 375, height: 812 } });
+test.use({ viewport: { width: 375, height: 812 }, timezoneId: "UTC" });
 
-test("a member checks in, edits it, sees history and can start a fresh streak", async ({ page }) => {
+test("a member checks in, edits it, sees history and a hard day keeps the journey going", async ({ page }) => {
   await joinWithRecoveryStart(page, 20);
   await expect(page.getByRole("heading", { name: "Daily check-in" })).toBeVisible();
 
@@ -27,14 +27,14 @@ test("a member checks in, edits it, sees history and can start a fresh streak", 
   await expect(page.getByLabel("Good")).toBeChecked();
   await expect(page.getByLabel("Private note")).toHaveValue("Went for a walk instead.");
 
-  // Edit today's check-in: a hard day gets a compassionate message and a fresh-start offer.
+  // Edit today's check-in: a hard day gets a compassionate message and starts a new streak tomorrow.
   await page.getByText("No", { exact: true }).click();
   await page.getByLabel("Share with my accountability partner").uncheck();
   await page.getByRole("button", { name: "Update check-in" }).click();
   const support = page.getByTestId("relapse-support");
   await expect(support).toContainText("Every day is a fresh start");
-  await support.getByRole("button", { name: "Start a fresh streak from today" }).click();
-  await expect(support.getByRole("status")).toContainText("Your new streak starts today");
+  await expect(support.getByRole("status")).toContainText("Your new streak starts tomorrow");
+  await expect(support.getByRole("button", { name: "Start a fresh streak from today" })).toHaveCount(0);
 
   // History list and the per-day detail view.
   await page.getByRole("link", { name: "History" }).click();
@@ -48,6 +48,13 @@ test("a member checks in, edits it, sees history and can start a fresh streak", 
   await expect(page.getByText("Shared with partner")).toBeVisible();
   await page.getByRole("link", { name: "Edit today's check-in" }).click();
   await expect(page).toHaveURL(/\/checkin$/);
+
+  // The hard day starts a new streak but never moves the journey start.
+  await navTo(page, "Progress");
+  await expect(page.getByTestId("journey-days")).toHaveText("20 days");
+  await expect(page.getByTestId("current-streak")).toHaveText("0 days");
+  await expect(page.getByTestId("best-streak")).toHaveText("19 days");
+  await expect(page.getByTestId("fresh-start")).toContainText("Your journey is 20 days. A fresh start is part of it.");
 });
 
 test("check-in pages for other days are not found", async ({ page }) => {

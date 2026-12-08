@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { countMemberRows, seedMemberContent, seedPastCheckIns, userIdFor } from "./account-helpers";
 import { joinAsNewMember, navTo } from "./helpers";
+import { todayIn } from "../src/lib/dates";
+import { addDays } from "../src/lib/streak/streak";
 
 test.use({ viewport: { width: 375, height: 812 } });
 
@@ -39,6 +41,10 @@ test("a member can download their data and then delete their account", async ({ 
   expect(download.suggestedFilename()).toMatch(/^connection-export-\d{4}-\d{2}-\d{2}\.json$/);
   const exported = JSON.parse(await readFile((await download.path())!, "utf8"));
   expect(exported.profile.display_name).toBe(displayName);
+  expect(exported.format_version).toBe(2);
+  expect(exported.recovery.journey_start_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(exported.recovery.current_streak).toBeGreaterThanOrEqual(0);
+  expect(exported.profile).not.toHaveProperty("recovery_start_date");
   expect(exported.account.email).toBe(email);
   expect(exported.check_ins).toHaveLength(1201);
   expect(exported.check_ins.at(-1).note).toBe("my private note");
@@ -66,4 +72,48 @@ test("a member can download their data and then delete their account", async ({ 
 test("the export link needs a signed-in member", async ({ request }) => {
   const response = await request.get("/account/export", { maxRedirects: 0 });
   expect([302, 307, 401]).toContain(response.status());
+});
+
+test.describe("recovery dates", () => {
+  test.use({ timezoneId: "UTC" });
+
+  test("a member can change their journey dates and see Progress update", async ({ page }) => {
+    await joinAsNewMember(page);
+    const today = todayIn("UTC");
+
+    await navTo(page, "Account");
+    await expect(page.getByRole("heading", { name: "Your recovery journey" })).toBeVisible();
+    await expect(page.getByLabel("When did your recovery journey start?")).toHaveValue(today);
+    await expect(page.getByLabel("When did you last fall?")).toHaveValue("");
+
+    await page.getByLabel("When did your recovery journey start?").fill(addDays(today, -20));
+    await page.getByLabel("When did you last fall?").fill(addDays(today, -5));
+    await page.getByRole("button", { name: "Save dates" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Saved. Your Progress page is up to date." })).toBeVisible();
+
+    await navTo(page, "Progress");
+    await expect(page.getByTestId("journey-days")).toHaveText("20 days");
+    await expect(page.getByTestId("current-streak")).toHaveText("5 days");
+    await expect(page.getByTestId("best-streak")).toHaveText("14 days");
+  });
+
+  test("invalid dates show a gentle message and save nothing", async ({ page }) => {
+    await joinAsNewMember(page);
+    const today = todayIn("UTC");
+    await navTo(page, "Account");
+
+    await page.getByLabel("When did your recovery journey start?").fill(addDays(today, 3));
+    await page.getByRole("button", { name: "Save dates" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "The date can't be in the future." })).toBeVisible();
+
+    await page.getByLabel("When did your recovery journey start?").fill(addDays(today, -2));
+    await page.getByLabel("When did you last fall?").fill(addDays(today, -9));
+    await page.getByRole("button", { name: "Save dates" }).click();
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Your last fall can't be before your journey start." }),
+    ).toBeVisible();
+
+    await navTo(page, "Progress");
+    await expect(page.getByTestId("journey-days")).toHaveText("0 days");
+  });
 });

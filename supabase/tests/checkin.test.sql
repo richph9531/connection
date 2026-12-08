@@ -15,10 +15,13 @@ insert into public.invites (code) values ('CHECKIN-A'), ('CHECKIN-B');
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000001aa', 'ca@test.dev', '{"invite_code":"CHECKIN-A"}'),
   ('00000000-0000-0000-0000-0000000001bb', 'cb@test.dev', '{"invite_code":"CHECKIN-B"}');
-update public.profiles set display_name = 'Check A', recovery_start_date = current_date - 10
+update public.profiles set display_name = 'Check A'
   where id = '00000000-0000-0000-0000-0000000001aa';
-update public.profiles set display_name = 'Check B', recovery_start_date = current_date - 5
+update public.profiles set display_name = 'Check B'
   where id = '00000000-0000-0000-0000-0000000001bb';
+insert into public.member_recovery (user_id, journey_start) values
+  ('00000000-0000-0000-0000-0000000001aa', current_date - 10),
+  ('00000000-0000-0000-0000-0000000001bb', current_date - 5);
 
 -- Member A checks in and edits today's check-in.
 select pg_temp.login_as('00000000-0000-0000-0000-0000000001aa');
@@ -72,7 +75,8 @@ select throws_ok(
   $$ update public.check_ins set user_id = '00000000-0000-0000-0000-0000000001aa' $$,
   '42501', null, 'members cannot move their check-in to someone else'
 );
-update public.profiles set recovery_start_date = current_date where id = '00000000-0000-0000-0000-0000000001aa';
+update public.member_recovery set journey_start = current_date, last_fall_date = current_date
+  where user_id = '00000000-0000-0000-0000-0000000001aa';
 
 select pg_temp.logout();
 select is(
@@ -84,8 +88,8 @@ select is(
   'other members cannot delete someone''s check-ins'
 );
 select is(
-  (select recovery_start_date from public.profiles where id = '00000000-0000-0000-0000-0000000001aa'),
-  current_date - 10, 'other members cannot reset someone''s streak start date'
+  (select journey_start from public.member_recovery where user_id = '00000000-0000-0000-0000-0000000001aa'),
+  current_date - 10, 'other members cannot change someone''s journey start'
 );
 
 -- Active partners see only shared check-ins and never the note, and still cannot read the table.
@@ -105,11 +109,11 @@ select ok(
   'partner_check_ins has no note column'
 );
 
--- Members can reset their own streak start date.
+-- Members can change their own journey dates.
 select pg_temp.login_as('00000000-0000-0000-0000-0000000001aa');
 select lives_ok(
-  $$ update public.profiles set recovery_start_date = current_date, longest_streak = 10 where id = auth.uid() $$,
-  'members can restart their own streak'
+  $$ update public.member_recovery set journey_start = current_date - 20 where user_id = auth.uid() $$,
+  'members can change their own journey start'
 );
 
 -- Signed-out visitors cannot read check-ins.

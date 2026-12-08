@@ -14,10 +14,10 @@ export function MilestoneShareCard({ days, shared: alreadyShared }: { days: numb
   const shared = alreadyShared || state.status === "shared";
 
   return (
-    <Card className="ring-emerald-500/50" data-testid="milestone-card">
+    <Card className="ring-primary/50" data-testid="milestone-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <PartyPopper className="size-4 text-emerald-600" aria-hidden />
+          <PartyPopper className="size-4 text-primary" aria-hidden />
           <h2>You reached {formatDays(days)}!</h2>
         </CardTitle>
         <CardDescription>

@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { todayIn } from "@/lib/dates";
-import { streakReset } from "@/lib/checkin/days";
 import { parseCheckInForm, type CheckInFormValues } from "@/lib/checkin/schema";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,11 +21,12 @@ async function currentMember() {
   if (!user) redirect("/login");
   const { data: profile } = await supabase
     .from("profiles")
-    .select("recovery_start_date, longest_streak, timezone")
+    .select("timezone")
     .eq("id", user.id)
     .single();
-  if (!profile?.recovery_start_date) redirect("/onboarding");
-  return { supabase, user, profile: { ...profile, recovery_start_date: profile.recovery_start_date } };
+  const { data: recovery } = await supabase.from("member_recovery").select("user_id").eq("user_id", user.id).maybeSingle();
+  if (!profile || !recovery) redirect("/onboarding");
+  return { supabase, user, profile };
 }
 
 export async function saveCheckIn(_prev: CheckInState, formData: FormData): Promise<CheckInState> {
@@ -80,11 +80,4 @@ export async function saveCheckIn(_prev: CheckInState, formData: FormData): Prom
 
   revalidatePath("/checkin", "layout");
   return { status: "saved", values: { ...values, triggerListEdited: false }, submittedAt };
-}
-
-export async function restartStreak(): Promise<void> {
-  const { supabase, user, profile } = await currentMember();
-  const reset = streakReset(profile, todayIn(profile.timezone));
-  if (reset) await supabase.from("profiles").update(reset).eq("id", user.id);
-  revalidatePath("/", "layout");
 }

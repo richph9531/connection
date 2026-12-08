@@ -8,12 +8,13 @@ function sql(query: string): string {
   return execFileSync("psql", [DB_URL, "-qtAc", query]).toString().trim();
 }
 
-/** Joins with a fresh invite, choosing the recovery start date and time zone during onboarding. */
-export async function joinWithStartDate(page: Page, recoveryStartDate: string, timeZone: string) {
+/** Joins with a fresh invite, choosing the journey start, an optional last fall and the time zone during onboarding. */
+export async function joinWithStartDate(page: Page, journeyStart: string, timeZone: string, lastFall?: string) {
   await startJoining(page);
   const displayName = `Streak ${Date.now() % 1e6}`;
   await page.getByLabel("Display name").fill(displayName);
-  await page.getByLabel("When did your current recovery start?").fill(recoveryStartDate);
+  await page.getByLabel("When did your recovery journey start?").fill(journeyStart);
+  if (lastFall) await page.getByLabel("When did you last fall?").fill(lastFall);
   await page.getByLabel("Your time zone").selectOption(timeZone);
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/checkin/);

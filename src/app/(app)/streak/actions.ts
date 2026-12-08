@@ -6,8 +6,8 @@ import { z } from "zod";
 import { todayIn } from "@/lib/dates";
 import { requireProfile } from "@/lib/profile";
 import { DISMISS_COOKIE, dismissKey } from "@/lib/streak/milestone-offer";
-import { loadMilestonePostTimes } from "@/lib/streak/queries";
-import { currentStreakDays, isMilestone, sharedInCurrentStreak } from "@/lib/streak/streak";
+import { loadJourney, loadMilestonePostTimes } from "@/lib/streak/queries";
+import { isMilestone, sharedInCurrentStreak } from "@/lib/streak/streak";
 
 export type ShareState = { status?: "shared"; message?: string };
 
@@ -24,15 +24,15 @@ export async function shareMilestone(_prev: ShareState, formData: FormData): Pro
   const parsed = shareSchema.safeParse({ days: formData.get("days"), body: formData.get("body") ?? "" });
   if (!parsed.success) return { message: parsed.error.issues[0]?.message ?? "Please check your message." };
 
-  const { supabase, user, profile } = await requireProfile();
-  const start = profile.recovery_start_date!;
+  const { supabase, user, profile, recovery } = await requireProfile();
   const { days, body } = parsed.data;
-  if (days > currentStreakDays(start, todayIn(profile.timezone))) {
+  const { current, streakStart } = await loadJourney(supabase, user.id, recovery, todayIn(profile.timezone));
+  if (days > current) {
     return { message: "You haven't reached that milestone yet. Keep going!" };
   }
 
   const shared = await loadMilestonePostTimes(supabase, user.id, days);
-  if (!sharedInCurrentStreak(shared, start, profile.timezone)) {
+  if (!sharedInCurrentStreak(shared, streakStart, profile.timezone)) {
     const { error } = await supabase.from("posts").insert({ author_id: user.id, body, milestone_days: days });
     if (error) return { message: "Something went wrong. Please try again." };
   }
@@ -45,9 +45,10 @@ export async function shareMilestone(_prev: ShareState, formData: FormData): Pro
 export async function dismissMilestone(formData: FormData): Promise<void> {
   const days = Number(formData.get("days"));
   if (!isMilestone(days)) return;
-  const { user, profile } = await requireProfile();
+  const { supabase, user, profile, recovery } = await requireProfile();
+  const { streakStart } = await loadJourney(supabase, user.id, recovery, todayIn(profile.timezone));
   const cookieStore = await cookies();
-  cookieStore.set(DISMISS_COOKIE, dismissKey(user.id, profile.recovery_start_date!, days), {
+  cookieStore.set(DISMISS_COOKIE, dismissKey(user.id, streakStart, days), {
     path: "/streak",
     httpOnly: true,
     sameSite: "lax",

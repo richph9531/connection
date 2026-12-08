@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   addDays,
-  currentStreakDays,
   dayStatus,
   daysBetween,
   formatDays,
   isDate,
   isMilestone,
   latestMilestone,
-  longestStreakDays,
   monthBounds,
   monthGrid,
   nextMilestone,
@@ -43,20 +41,6 @@ describe("dates", () => {
 });
 
 describe("streaks", () => {
-  it("counts days since the recovery start date", () => {
-    expect(currentStreakDays("2026-11-24", "2026-11-24")).toBe(0);
-    expect(currentStreakDays("2026-11-17", "2026-11-24")).toBe(7);
-  });
-
-  it("never goes negative when the start date is in the future", () => {
-    expect(currentStreakDays("2026-11-25", "2026-11-24")).toBe(0);
-  });
-
-  it("keeps the longest streak", () => {
-    expect(longestStreakDays(10, 3)).toBe(10);
-    expect(longestStreakDays(10, 12)).toBe(12);
-  });
-
   it("formats days", () => {
     expect(formatDays(1)).toBe("1 day");
     expect(formatDays(0)).toBe("0 days");

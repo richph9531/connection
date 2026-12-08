@@ -131,6 +131,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"member_recovery": {
+                  Row: {
+                    "created_at": string,"journey_start": string,"last_fall_date": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"journey_start": string,"last_fall_date"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"journey_start"?: string,"last_fall_date"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_recovery_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "member_directory"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "member_recovery_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"member_seen": {
                   Row: {
                     "area": string,"seen_at": string,"user_id": string
@@ -261,14 +287,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"display_name": string | null,"id": string,"joined_at": string | null,"longest_streak": number,"recovery_start_date": string | null,"role": Database["public"]['Enums']["member_role"],"timezone": string
+                    "created_at": string,"display_name": string | null,"id": string,"joined_at": string | null,"role": Database["public"]['Enums']["member_role"],"timezone": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name"?: string | null,"id": string,"joined_at"?: string | null,"longest_streak"?: number,"recovery_start_date"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"timezone"?: string
+                    "created_at"?: string,"display_name"?: string | null,"id": string,"joined_at"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"timezone"?: string
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string | null,"id"?: string,"joined_at"?: string | null,"longest_streak"?: number,"recovery_start_date"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"timezone"?: string
+                    "created_at"?: string,"display_name"?: string | null,"id"?: string,"joined_at"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"timezone"?: string
                   }
                   Relationships: [
                     
@@ -392,6 +418,11 @@ isOneToOne: false
 "partner_check_ins":
 { Args: { "partner": string,"since"?: string }; Returns: {
               "clean": boolean,"date": string,"heart_idols": (string)[],"mood": number,"triggers": (string)[],"urge_level": number
+            }[]
+                           },
+"partner_recovery":
+{ Args: { "partner": string }; Returns: {
+              "best_streak": number,"current_streak": number,"journey_days": number
             }[]
                            },
 "set_comment_removed":

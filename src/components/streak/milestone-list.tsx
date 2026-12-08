@@ -23,7 +23,7 @@ export function MilestoneList({ streak }: { streak: number }) {
                 data-reached={reached}
                 className={cn(
                   "flex flex-col items-center gap-0.5 rounded-lg border p-2 text-center",
-                  reached && "border-emerald-500 bg-emerald-50 text-emerald-900",
+                  reached && "border-primary bg-accent text-accent-foreground",
                   days === next && "border-dashed border-foreground/40",
                 )}
               >

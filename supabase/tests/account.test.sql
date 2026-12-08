@@ -17,9 +17,9 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000a1', 'amy@test.dev', '{"invite_code":"ACCT-A"}'),
   ('00000000-0000-0000-0000-0000000000b1', 'ben@test.dev', '{"invite_code":"ACCT-B"}'),
   ('00000000-0000-0000-0000-0000000000c1', 'mod@test.dev', '{"invite_code":"ACCT-M"}');
-update public.profiles set display_name = 'Amy', recovery_start_date = current_date - 5
+update public.profiles set display_name = 'Amy'
   where id = '00000000-0000-0000-0000-0000000000a1';
-update public.profiles set display_name = 'Ben', recovery_start_date = current_date - 9
+update public.profiles set display_name = 'Ben'
   where id = '00000000-0000-0000-0000-0000000000b1';
 update public.profiles set display_name = 'Moddy', role = 'moderator'
   where id = '00000000-0000-0000-0000-0000000000c1';

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { buildMemberExport, exportFileName } from "@/lib/account/export";
 import { fetchAllPages } from "@/lib/account/paginate";
+import { todayIn } from "@/lib/dates";
 import { DEFAULT_TRIGGER_LIST } from "@/lib/checkin/options";
 import { createClient } from "@/lib/supabase/server";
 
@@ -14,12 +15,13 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Please log in first." }, { status: 401 });
 
   // Every query is filtered to the signed-in member and also limited by RLS.
-  const [profile, triggerList, checkIns, posts, comments] = await Promise.all([
+  const [profile, recovery, triggerList, checkIns, posts, comments] = await Promise.all([
     supabase
       .from("profiles")
-      .select("display_name, role, recovery_start_date, longest_streak, timezone, created_at")
+      .select("display_name, role, timezone, created_at")
       .eq("id", user.id)
       .single(),
+    supabase.from("member_recovery").select("journey_start, last_fall_date").eq("user_id", user.id).maybeSingle(),
     supabase.from("member_triggers").select("triggers").eq("user_id", user.id).maybeSingle(),
     fetchAllPages((from, to) =>
       supabase
@@ -49,13 +51,17 @@ export async function GET() {
     ),
   ]);
 
-  if (profile.error || triggerList.error || checkIns.error || posts.error || comments.error) {
+  if (profile.error || recovery.error || triggerList.error || checkIns.error || posts.error || comments.error) {
     return NextResponse.json({ error: "We couldn't prepare your export. Please try again." }, { status: 500 });
   }
 
   const body = buildMemberExport({
     email: user.email ?? null,
     profile: profile.data,
+    recovery: recovery.data
+      ? { journeyStart: recovery.data.journey_start, lastFall: recovery.data.last_fall_date }
+      : null,
+    today: todayIn(profile.data.timezone),
     triggerList: triggerList.data?.triggers ?? DEFAULT_TRIGGER_LIST,
     checkIns: checkIns.data,
     posts: posts.data,

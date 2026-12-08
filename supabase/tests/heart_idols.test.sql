@@ -15,9 +15,9 @@ insert into public.invites (code) values ('HEART-A'), ('HEART-B');
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000008aa', 'ha@test.dev', '{"invite_code":"HEART-A"}'),
   ('00000000-0000-0000-0000-0000000008bb', 'hb@test.dev', '{"invite_code":"HEART-B"}');
-update public.profiles set display_name = 'Heart A', recovery_start_date = current_date - 3
+update public.profiles set display_name = 'Heart A'
   where id = '00000000-0000-0000-0000-0000000008aa';
-update public.profiles set display_name = 'Heart B', recovery_start_date = current_date - 3
+update public.profiles set display_name = 'Heart B'
   where id = '00000000-0000-0000-0000-0000000008bb';
 insert into public.partnerships (requester_id, partner_id, status)
   values ('00000000-0000-0000-0000-0000000008aa', '00000000-0000-0000-0000-0000000008bb', 'active');

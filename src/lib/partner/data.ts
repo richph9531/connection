@@ -8,12 +8,13 @@ import {
   type PartnerLink,
   type PartnershipRow,
 } from "./partnerships";
-import { addDays, partnerStreak, type PartnerStreak } from "./streak";
+import { addDays, toPartnerRecovery, type PartnerRecovery } from "./streak";
 
 export type SharedCheckIn = Database["public"]["Functions"]["partner_check_ins"]["Returns"][number];
 
 export type ActivePartner = PartnerLink & {
-  streak: PartnerStreak;
+  /** Whole numbers only, from partner_recovery(). Null if the partner has none to show. */
+  recovery: PartnerRecovery | null;
   today: string;
   checkIns: SharedCheckIn[];
 };
@@ -45,19 +46,19 @@ async function loadNames(supabase: Client, ids: string[]): Promise<Map<string, s
 async function loadActivePartner(supabase: Client, link: PartnerLink): Promise<ActivePartner> {
   const { data: profile } = await supabase
     .from("profiles")
-    .select("recovery_start_date, longest_streak, timezone")
+    .select("timezone")
     .eq("id", link.otherId)
     .maybeSingle();
   const timezone = profile?.timezone && isValidTimeZone(profile.timezone) ? profile.timezone : "UTC";
   const today = todayIn(timezone);
-  const { data: checkIns } = await supabase.rpc("partner_check_ins", {
-    partner: link.otherId,
-    since: addDays(today, -(SHARED_DAYS - 1)),
-  });
+  const [{ data: checkIns }, { data: recovery }] = await Promise.all([
+    supabase.rpc("partner_check_ins", { partner: link.otherId, since: addDays(today, -(SHARED_DAYS - 1)) }),
+    supabase.rpc("partner_recovery", { partner: link.otherId }),
+  ]);
   return {
     ...link,
     today,
-    streak: partnerStreak(profile?.recovery_start_date ?? null, profile?.longest_streak ?? 0, today),
+    recovery: toPartnerRecovery(recovery),
     checkIns: checkIns ?? [],
   };
 }

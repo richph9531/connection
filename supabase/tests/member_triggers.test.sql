@@ -15,9 +15,9 @@ insert into public.invites (code) values ('TRIGGERS-A'), ('TRIGGERS-B');
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000007aa', 'ta@test.dev', '{"invite_code":"TRIGGERS-A"}'),
   ('00000000-0000-0000-0000-0000000007bb', 'tb@test.dev', '{"invite_code":"TRIGGERS-B"}');
-update public.profiles set display_name = 'Trigger A', recovery_start_date = current_date - 3
+update public.profiles set display_name = 'Trigger A'
   where id = '00000000-0000-0000-0000-0000000007aa';
-update public.profiles set display_name = 'Trigger B', recovery_start_date = current_date - 3, role = 'moderator'
+update public.profiles set display_name = 'Trigger B', role = 'moderator'
   where id = '00000000-0000-0000-0000-0000000007bb';
 
 select pg_temp.login_as('00000000-0000-0000-0000-0000000007aa');

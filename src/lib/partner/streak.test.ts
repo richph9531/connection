@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, daysBetween, formatDays, partnerStreak } from "./streak";
+import { addDays, daysBetween, toPartnerRecovery } from "./streak";
 
 describe("daysBetween", () => {
   it("counts whole calendar days, including across month and DST boundaries", () => {
@@ -21,24 +21,17 @@ describe("addDays", () => {
   });
 });
 
-describe("partnerStreak", () => {
-  it("counts days since the recovery start in the partner's today", () => {
-    expect(partnerStreak("2026-11-14", 3, "2026-11-24")).toEqual({ current: 10, longest: 10 });
+describe("toPartnerRecovery", () => {
+  it("maps the numbers from partner_recovery()", () => {
+    expect(toPartnerRecovery([{ journey_days: 30, current_streak: 10, best_streak: 19 }])).toEqual({
+      journey: 30,
+      current: 10,
+      best: 19,
+    });
   });
 
-  it("keeps a longer past streak", () => {
-    expect(partnerStreak("2026-11-20", 40, "2026-11-24")).toEqual({ current: 4, longest: 40 });
-  });
-
-  it("handles a missing start date", () => {
-    expect(partnerStreak(null, 0, "2026-11-24")).toEqual({ current: 0, longest: 0 });
-  });
-});
-
-describe("formatDays", () => {
-  it("uses encouraging, readable wording", () => {
-    expect(formatDays(0)).toBe("Fresh start today");
-    expect(formatDays(1)).toBe("1 day");
-    expect(formatDays(12)).toBe("12 days");
+  it("returns null when there is no row", () => {
+    expect(toPartnerRecovery([])).toBeNull();
+    expect(toPartnerRecovery(null)).toBeNull();
   });
 });

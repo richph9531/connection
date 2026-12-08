@@ -32,10 +32,10 @@ Language: English. Works well on phones (most members will use it on mobile).
   - Private journal note (optional, never shared)
   - Share this check-in with my accountability partner (default on, does not include the note)
 - History list and per-day detail view.
-- If "clean" is no, show a compassionate message and offer to reset the streak start date.
+- If "clean" is no, show a compassionate message. The check-in records a fall and a new streak starts the next day; the journey start never moves.
 
 ### F2. Streak and milestones
-- Dashboard showing the current streak (days since recovery start), longest streak, and a calendar colored by check-in result.
+- Progress page showing the recovery journey (days since the journey start, clean days, check-ins), the current streak with progress to the next milestone, the personal best with a "beat your best" bar, streak history, badges, and a calendar colored by check-in result. Onboarding and Account collect the journey start (required) and the last fall (optional).
 - Milestones at 1, 7, 14, 30, 60, 90, 180, and 365 days. On reaching one, offer to share it to the community feed (optional).
 
 ### F3. Community feed
@@ -47,7 +47,7 @@ Language: English. Works well on phones (most members will use it on mobile).
 
 ### F4. Accountability partner
 - Request a partner by display name. They accept or decline.
-- Active partners see each other's shared check-ins (clean, mood, urge, triggers — never the journal note) and streak.
+- Active partners see each other's shared check-ins (clean, mood, urge, triggers — never the journal note) and journey length, current streak and best streak (numbers only, never fall dates).
 - Either partner can end the partnership at any time.
 
 ### F5. Moderation and admin
@@ -69,7 +69,8 @@ Language: English. Works well on phones (most members will use it on mobile).
 - Tests: Vitest (unit), Playwright (end-to-end). CI: GitHub Actions (lint, typecheck, tests).
 
 ## Data model (created in the foundation ticket)
-- `profiles` (id = auth user id, display_name unique ignoring case, role, recovery_start_date, longest_streak, timezone, created_at)
+- `profiles` (id = auth user id, display_name unique ignoring case, role, timezone, created_at)
+- `member_recovery` (user_id, journey_start, last_fall_date; own-row only; streaks are derived from these and the member's not-clean check-ins)
 - `invites` (code, created_by, used_by, used_at, expires_at)
 - `check_ins` (id, user_id, date, clean, mood, urge_level, triggers[], note, share_with_partner; unique(user_id, date))
 - `posts` (id, author_id, body, milestone_days nullable, created_at, removed_at, removed_by)
