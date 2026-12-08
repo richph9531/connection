@@ -16,12 +16,16 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000004a1', 'pa@test.dev', '{"invite_code":"TEST-P-A"}'),
   ('00000000-0000-0000-0000-0000000004b2', 'pb@test.dev', '{"invite_code":"TEST-P-B"}'),
   ('00000000-0000-0000-0000-0000000004c3', 'pc@test.dev', '{"invite_code":"TEST-P-C"}');
-update public.profiles set display_name = 'Partner A', recovery_start_date = current_date - 10, longest_streak = 40
+update public.profiles set display_name = 'Partner A'
   where id = '00000000-0000-0000-0000-0000000004a1';
-update public.profiles set display_name = 'Partner B', recovery_start_date = current_date - 3
+update public.profiles set display_name = 'Partner B'
   where id = '00000000-0000-0000-0000-0000000004b2';
-update public.profiles set display_name = 'Partner C', recovery_start_date = current_date - 1
+update public.profiles set display_name = 'Partner C'
   where id = '00000000-0000-0000-0000-0000000004c3';
+insert into public.member_recovery (user_id, journey_start) values
+  ('00000000-0000-0000-0000-0000000004a1', current_date - 10),
+  ('00000000-0000-0000-0000-0000000004b2', current_date - 3),
+  ('00000000-0000-0000-0000-0000000004c3', current_date - 1);
 
 insert into public.check_ins (user_id, date, clean, mood, urge_level, triggers, note, share_with_partner) values
   ('00000000-0000-0000-0000-0000000004a1', current_date, true, 4, 2, '{stress}', 'a shared-day note', true),
@@ -71,13 +75,15 @@ select lives_ok($$ update public.partnerships set status = 'active' $$, 'the inv
 -- B, now an active partner.
 select is((select count(*)::int from public.partner_check_ins('00000000-0000-0000-0000-0000000004a1', current_date - 30)), 1, 'active partners see only shared check-ins');
 select is((select count(*)::int from public.check_ins), 0, 'active partners still cannot read check-in rows (or notes) directly');
-select is(
-  (select recovery_start_date from public.profiles where id = '00000000-0000-0000-0000-0000000004a1'),
-  current_date - 10, 'active partners can read each other''s streak start'
+-- A's check-in from yesterday is "not clean", so that day is a fall: journey 10, current 1, best 8.
+select results_eq(
+  $$ select journey_days, current_streak, best_streak from public.partner_recovery('00000000-0000-0000-0000-0000000004a1') $$,
+  $$ values (10, 1, 8) $$,
+  'active partners can read each other''s journey length, current streak and best streak'
 );
 select is(
-  (select longest_streak from public.profiles where id = '00000000-0000-0000-0000-0000000004a1'),
-  40, 'active partners can read each other''s longest streak'
+  (select count(*)::int from public.member_recovery where user_id = '00000000-0000-0000-0000-0000000004a1'), 0,
+  'active partners cannot read each other''s journey dates'
 );
 
 -- C cannot see A's data through the partnership.

@@ -36,8 +36,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
 delete from auth.users where id = '00000000-0000-0000-0000-0000000000de';
 select is(public.check_invite('TEST-DEL'), false, 'deleting a member does not reactivate their invite');
 
-update public.profiles set display_name = 'Alice', recovery_start_date = current_date - 10 where id = '00000000-0000-0000-0000-00000000000a';
-update public.profiles set display_name = 'Bob', recovery_start_date = current_date - 3 where id = '00000000-0000-0000-0000-00000000000b';
+update public.profiles set display_name = 'Alice' where id = '00000000-0000-0000-0000-00000000000a';
+update public.profiles set display_name = 'Bob' where id = '00000000-0000-0000-0000-00000000000b';
 update public.profiles set display_name = 'Mod', role = 'moderator' where id = '00000000-0000-0000-0000-00000000000c';
 select throws_ok($$ update public.profiles set display_name = 'ALICE' where id = '00000000-0000-0000-0000-00000000000b' $$, '23505', null, 'display names are unique regardless of capital letters');
 
