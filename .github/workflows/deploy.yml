@@ -8,13 +8,14 @@ on:
     branches: [main]
   workflow_dispatch:
 
-concurrency:
-  group: production-deploy
-  cancel-in-progress: false
-
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -28,20 +29,34 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      # A rerun of CI on an older commit, or a run queued behind a newer merge, must not roll production back.
+      - name: Only deploy the latest main
+        id: latest
+        run: |
+          git fetch --depth=1 origin main
+          if [ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipping: $(git rev-parse --short HEAD) is no longer the latest main"
+          fi
       - uses: supabase/setup-cli@v1
+        if: steps.latest.outputs.deploy == 'true'
         with:
           version: 3.3.0
       - name: Check secrets are set
+        if: steps.latest.outputs.deploy == 'true'
         run: |
           for name in SUPABASE_ACCESS_TOKEN VERCEL_TOKEN; do
             if [ -z "${!name}" ]; then echo "::error::Missing repository secret $name"; exit 1; fi
           done
       - name: Push database migrations
+        if: steps.latest.outputs.deploy == 'true'
         run: |
           supabase link --project-ref "$SUPABASE_PROJECT_REF"
           supabase db push --linked --yes
       # Deploy from a copy without git history: Vercel rejects commits whose author isn't on the Vercel team.
       - name: Deploy site to Vercel
+        if: steps.latest.outputs.deploy == 'true'
         run: |
           deploy_dir="$RUNNER_TEMP/deploy"
           mkdir -p "$deploy_dir"
@@ -49,6 +64,7 @@ jobs:
           cd "$deploy_dir"
           npx -y vercel@68 deploy --prod --yes --token "$VERCEL_TOKEN"
       - name: Smoke test
+        if: steps.latest.outputs.deploy == 'true'
         run: |
           for attempt in 1 2 3 4 5; do
             help=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/help")
