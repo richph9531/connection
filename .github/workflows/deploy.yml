@@ -1,0 +1,59 @@
+name: Deploy
+
+# Deploys main to production after CI passes on it: database migrations first, then the site.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_PROJECT_REF: oebhdzugvqcqghyksius
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: team_L2tpAi5XpeWIvVH5NC3ehKeV
+      VERCEL_PROJECT_ID: prj_bMlH0qNpXi8yxZC1xVudfPvVA3Iy
+      SITE_URL: https://joinconnection.co.za
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.3.0
+      - name: Check secrets are set
+        run: |
+          for name in SUPABASE_ACCESS_TOKEN VERCEL_TOKEN; do
+            if [ -z "${!name}" ]; then echo "::error::Missing repository secret $name"; exit 1; fi
+          done
+      - name: Push database migrations
+        run: |
+          supabase link --project-ref "$SUPABASE_PROJECT_REF"
+          supabase db push --linked --yes
+      # Deploy from a copy without git history: Vercel rejects commits whose author isn't on the Vercel team.
+      - name: Deploy site to Vercel
+        run: |
+          deploy_dir="$RUNNER_TEMP/deploy"
+          mkdir -p "$deploy_dir"
+          git archive HEAD | tar -x -C "$deploy_dir"
+          cd "$deploy_dir"
+          npx -y vercel@68 deploy --prod --yes --token "$VERCEL_TOKEN"
+      - name: Smoke test
+        run: |
+          for attempt in 1 2 3 4 5; do
+            help=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/help")
+            checkin=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/checkin")
+            if [ "$help" = 200 ] && [ "$checkin" = 307 ]; then echo "Live: /help $help, /checkin $checkin"; exit 0; fi
+            echo "Attempt $attempt: /help $help, /checkin $checkin"; sleep 10
+          done
+          exit 1
