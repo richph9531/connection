@@ -60,11 +60,16 @@ test("members can partner up, see shared check-ins and end the partnership", asy
   await expect(ben.page.getByTestId("partner-card")).toContainText(ann.displayName);
   await expect(ben.page.getByTestId("partner-card")).toContainText("No shared check-ins");
 
-  // Ann sees Ben's streak and shared check-in, but never the note or unshared days.
+  // Ann sees Ben's journey numbers and shared check-in, but never the note or unshared days.
   await ann.page.reload();
   const card = ann.page.getByTestId("partner-card");
   await expect(card.getByRole("heading", { name: ben.displayName })).toBeVisible();
-  await expect(card.getByTestId("partner-streak")).toHaveText("12 days");
+  // Ben's journey is 12 days; his check-in yesterday was a hard day, so his streak is 1 day and his best is 10.
+  await expect(card.getByTestId("partner-journey")).toHaveText("12 days");
+  await expect(card.getByTestId("partner-streak")).toHaveText("1 day");
+  await expect(card.getByTestId("partner-best")).toHaveText("10 days");
+  // Numbers only: no dates anywhere in the recovery tiles.
+  await expect(card.getByTestId("partner-recovery")).not.toContainText(/\d{4}/);
   await expect(card.getByTestId("shared-check-in")).toHaveCount(1);
   await expect(card.getByTestId("shared-check-in")).toContainText("Today");
   await expect(card.getByTestId("shared-check-in")).toContainText("Clean day");

@@ -20,7 +20,7 @@ export function RecoveryDatesForm({
   const [lastFall, setLastFall] = useState(savedFall ?? "");
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
+    <form action={formAction} noValidate className="flex flex-col gap-5">
       <RecoveryDateFields
         journeyStart={journeyStart}
         lastFall={lastFall}

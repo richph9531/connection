@@ -37,7 +37,7 @@ export function OnboardingForm({ hasDisplayName }: { hasDisplayName: boolean }) 
   const zoneOptions = zones.includes(timezone) ? zones : [timezone, ...zones];
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
+    <form action={formAction} noValidate className="flex flex-col gap-5">
       {!hasDisplayName && (
         <div className="flex flex-col gap-2">
           <Label htmlFor="displayName">Display name</Label>

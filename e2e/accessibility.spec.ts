@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { joinAsNewMember } from "./helpers";
 import { setRole } from "./moderation-helpers";
+import { addCheckIn, setRecovery } from "./partner-helpers";
 
 test.use({ viewport: { width: 375, height: 812 } });
 
@@ -38,6 +39,17 @@ test("member pages meet WCAG 2.1 AA at 375px", async ({ page }) => {
     "/moderation?tab=invites",
     "/moderation?tab=members",
   ]) {
+    await expectAccessible(page, path);
+  }
+});
+
+test("Progress and Account meet WCAG 2.1 AA for a member with past streaks and a recent fall", async ({ page }) => {
+  test.setTimeout(60_000);
+  const { displayName } = await joinAsNewMember(page, `Axe fall ${Date.now() % 1e6}`);
+  // Journey of 400 days with falls 100 and 2 days ago: history chart, badges earned and the fresh-start banner.
+  setRecovery(displayName, 400, 2);
+  addCheckIn(displayName, { daysAgo: 100, clean: false, mood: 2, urge: 7, triggers: [], note: "", share: false });
+  for (const path of ["/streak", "/account"]) {
     await expectAccessible(page, path);
   }
 });
