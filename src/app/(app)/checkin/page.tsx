@@ -6,7 +6,7 @@ import { triggerOptionsFor } from "@/lib/checkin/options";
 import { rowToFormValues, type CheckInRow } from "@/lib/checkin/rows";
 import { todayIn } from "@/lib/dates";
 import { requireProfile } from "@/lib/profile";
-import { restartStreak, saveCheckIn } from "./actions";
+import { saveCheckIn } from "./actions";
 
 export default async function CheckInPage() {
   const { supabase, user, profile } = await requireProfile();
@@ -46,7 +46,6 @@ export default async function CheckInPage() {
           triggerOptions={triggerOptionsFor(triggerList?.triggers, checkIn?.triggers)}
           today={today}
           draftKey={`${user.id}:${today}`}
-          streakStartsToday={(profile.recovery_start_date ?? today) >= today}
         />
       )}
     </div>
@@ -58,19 +57,15 @@ function CheckInSection({
   triggerOptions,
   today,
   draftKey,
-  streakStartsToday,
 }: {
   checkIn: CheckInRow | null;
   triggerOptions: string[];
   today: string;
   draftKey: string;
-  streakStartsToday: boolean;
 }) {
   return (
     <>
-      {checkIn && !checkIn.clean && (
-        <RelapseSupport streakStartsToday={streakStartsToday} restartStreak={restartStreak} />
-      )}
+      {checkIn && !checkIn.clean && <RelapseSupport />}
 
       <CheckInForm
         key={draftKey}

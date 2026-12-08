@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DeleteAccountForm } from "@/components/account/delete-account-form";
+import { RecoveryDatesForm } from "@/components/account/recovery-dates-form";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireProfile } from "@/lib/profile";
@@ -7,7 +8,7 @@ import { requireProfile } from "@/lib/profile";
 export const metadata = { title: "Account · Connection" };
 
 export default async function AccountPage() {
-  const { profile } = await requireProfile();
+  const { profile, recovery } = await requireProfile();
 
   return (
     <div className="flex flex-col gap-4">
@@ -24,11 +25,25 @@ export default async function AccountPage() {
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
             <dt className="text-muted-foreground">Display name</dt>
             <dd className="break-words">{profile.display_name}</dd>
-            <dt className="text-muted-foreground">Recovery started</dt>
-            <dd>{profile.recovery_start_date}</dd>
             <dt className="text-muted-foreground">Time zone</dt>
             <dd className="break-words">{profile.timezone}</dd>
           </dl>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>Your recovery journey</h2>
+          </CardTitle>
+          <CardDescription>Only you can see these dates. Your partner sees day counts, never dates.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <RecoveryDatesForm
+            journeyStart={recovery.journey_start}
+            lastFall={recovery.last_fall_date}
+            timezone={profile.timezone}
+          />
         </CardContent>
       </Card>
 
@@ -57,7 +72,7 @@ export default async function AccountPage() {
             <h2>Download your data</h2>
           </CardTitle>
           <CardDescription>
-            A copy of your profile, check-ins (including private notes), posts and comments as a JSON file.
+            A copy of your profile, journey dates and streak history, check-ins (including private notes), posts and comments as a JSON file.
           </CardDescription>
         </CardHeader>
         <CardContent>

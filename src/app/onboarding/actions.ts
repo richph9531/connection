@@ -1,20 +1,21 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { recoveryDatesSchema } from "@/lib/streak/schema";
 import { createClient } from "@/lib/supabase/server";
-import { onboardingSchema } from "@/lib/validation";
+import { displayNameSchema } from "@/lib/validation";
 
-type OnboardingValues = { displayName: string; recoveryStartDate: string; timezone: string };
-export type OnboardingState = { message?: string; values?: OnboardingValues };
+type OnboardingValues = { displayName: string; journeyStart: string; lastFall: string; timezone: string };
+export type OnboardingField = "displayName" | "journeyStart" | "lastFall";
+export type OnboardingState = { message?: string; field?: OnboardingField; values?: OnboardingValues };
 
 export async function completeOnboarding(_prev: OnboardingState, formData: FormData): Promise<OnboardingState> {
   const values: OnboardingValues = {
     displayName: String(formData.get("displayName") ?? ""),
-    recoveryStartDate: String(formData.get("recoveryStartDate") ?? ""),
+    journeyStart: String(formData.get("journeyStart") ?? ""),
+    lastFall: String(formData.get("lastFall") ?? ""),
     timezone: String(formData.get("timezone") || "UTC"),
   };
-  const parsed = onboardingSchema.safeParse(values);
-  if (!parsed.success) return { message: parsed.error.issues[0]?.message ?? "Please check the form.", values };
 
   const supabase = await createClient();
   const {
@@ -22,16 +23,37 @@ export async function completeOnboarding(_prev: OnboardingState, formData: FormD
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { error } = await supabase
-    .from("profiles")
-    .update({
-      display_name: parsed.data.displayName,
-      recovery_start_date: parsed.data.recoveryStartDate,
-      timezone: parsed.data.timezone,
-    })
-    .eq("id", user.id);
+  // Members who already chose a display name (before the journey dates existed) only answer the dates.
+  const { data: existing } = await supabase.from("profiles").select("display_name").eq("id", user.id).single();
+  const hasName = Boolean(existing?.display_name);
 
-  if (error?.code === "23505") return { message: "That name is already taken. Please choose another.", values };
+  const name = hasName ? null : displayNameSchema.safeParse(values.displayName);
+  if (name && !name.success) {
+    return { message: name.error.issues[0]?.message ?? "Please check the form.", field: "displayName", values };
+  }
+  const parsed = recoveryDatesSchema.safeParse(values);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return {
+      message: issue?.message ?? "Please check the form.",
+      field: issue?.path[0] as OnboardingField | undefined,
+      values,
+    };
+  }
+  const { journeyStart, lastFall, timezone } = parsed.data;
+
+  // Time zone first, so the database checks "not in the future" against the member's own today.
+  const profileUpdate = name?.success ? { timezone, display_name: name.data } : { timezone };
+  const { error: profileError } = await supabase.from("profiles").update(profileUpdate).eq("id", user.id);
+  if (profileError?.code === "23505") {
+    return { message: "That name is already taken. Please choose another.", field: "displayName", values };
+  }
+  if (profileError) return { message: "Something went wrong. Please try again.", values };
+
+  // user_id defaults to the signed-in member, and the update grant covers only the two dates.
+  const { error } = await supabase
+    .from("member_recovery")
+    .upsert({ journey_start: journeyStart, last_fall_date: lastFall }, { onConflict: "user_id" });
   if (error) return { message: "Something went wrong. Please try again.", values };
   redirect("/checkin");
 }

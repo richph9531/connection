@@ -64,14 +64,14 @@ Before opening a PR, run `pnpm lint && pnpm typecheck && pnpm test && pnpm db:te
 
 ## Database notes
 
-- Tables: `profiles`, `invites`, `check_ins`, `member_triggers`, `posts`, `comments`, `reactions` (encouragements), `reports`, `partnerships` and `member_seen`. The view is `member_directory`.
+- Tables: `profiles`, `invites`, `check_ins`, `member_recovery` (journey start and last fall, own-row only; streaks are derived in `src/lib/streak/journey.ts`, which must match `partner_recovery()`), `member_triggers`, `posts`, `comments`, `reactions` (encouragements), `reports`, `partnerships` and `member_seen`. The view is `member_directory`.
 - Use the security-definer helpers instead of widening RLS:
-  - `partner_check_ins()` returns a partner's shared check-ins, never notes.
+  - `partner_check_ins()` returns a partner's shared check-ins, never notes. `partner_recovery()` returns a partner's journey length, current streak and best streak as numbers only.
   - `set_post_removed()`, `set_comment_removed()` and `set_member_role()` handle moderation.
   - `delete_my_account()` deletes the signed-in member's account.
   - `nav_alerts()` and `mark_seen()` drive the menu dots.
   - `is_member()`, `is_moderator()`, `is_admin()` and `is_active_partner()` are role checks.
-- Members get column-level `update` grants only, for example on `profiles` (display name, recovery date, longest streak, time zone). Timestamps are set by triggers, so clients cannot forge them.
+- Members get column-level `update` grants only, for example on `profiles` (display name, time zone). Timestamps are set by triggers, so clients cannot forge them.
 - Display names are unique regardless of case: "Richard" and "richard" collide.
 - After a migration, run `pnpm db:types` and add pgTAP tests. A migration's backfill `UPDATE` fires existing triggers, such as `check_ins_touch_updated_at`. Disable the trigger around the backfill if it would rewrite real data.
 - Test files call `pg_temp.login_as(uuid)` to act as a member. To backdate trigger-managed columns in a test, use `set local session_replication_role = replica`.

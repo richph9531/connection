@@ -39,7 +39,12 @@ export default function PrivacyPage() {
         </h2>
         <ul className="list-disc space-y-1 pl-5 text-sm">
           <li>Your email address, so we can send you a login link. There are no passwords.</li>
-          <li>The display name, recovery start date and time zone you chose when you joined.</li>
+          <li>The display name and time zone you chose when you joined.</li>
+          <li>
+            Your recovery journey start date and, if you gave one, the date you last fell. Your streaks and streak
+            history are worked out from these and your check-ins. Only you can see the dates. An accountability
+            partner sees only your journey length, current streak and best streak as numbers.
+          </li>
           <li>Your daily check-ins: clean day, mood, urge level, triggers, heart idols and any private note.</li>
           <li>Your own list of triggers to choose from when you check in.</li>
           <li>

@@ -1,24 +1,26 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { RecoveryDateFields } from "@/components/streak/recovery-date-fields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { todayIn } from "@/lib/dates";
 import { completeOnboarding, type OnboardingState } from "./actions";
 
-export function OnboardingForm() {
+export function OnboardingForm({ hasDisplayName }: { hasDisplayName: boolean }) {
   const [state, formAction, pending] = useActionState<OnboardingState, FormData>(completeOnboarding, {});
   const [timezone, setTimezone] = useState(state.values?.timezone ?? "UTC");
   const [zones, setZones] = useState<string[]>([]);
-  const [recoveryStartDate, setRecoveryStartDate] = useState("");
+  const [journeyStart, setJourneyStart] = useState("");
+  const [lastFall, setLastFall] = useState("");
 
   useEffect(() => {
     const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const listed = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
     setZones([...new Set([deviceZone, "UTC", ...listed])]);
     setTimezone(deviceZone);
-    setRecoveryStartDate(todayIn(deviceZone));
+    setJourneyStart(todayIn(deviceZone));
   }, []);
 
   // React resets the form after each submission; remount the select so it shows the kept value.
@@ -26,7 +28,8 @@ export function OnboardingForm() {
   useEffect(() => {
     if (!state.values) return;
     setTimezone(state.values.timezone);
-    setRecoveryStartDate(state.values.recoveryStartDate);
+    setJourneyStart(state.values.journeyStart);
+    setLastFall(state.values.lastFall);
     setSubmissions((count) => count + 1);
   }, [state]);
 
@@ -35,35 +38,35 @@ export function OnboardingForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="displayName">Display name</Label>
-        <Input
-          id="displayName"
-          name="displayName"
-          required
-          minLength={3}
-          maxLength={30}
-          autoComplete="off"
-          defaultValue={state.values?.displayName}
-          key={state.values?.displayName}
-        />
-        <p className="text-xs text-muted-foreground">
-          This is how other members will see you. Please don&apos;t use your real name.
-        </p>
-      </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="recoveryStartDate">When did your current recovery start?</Label>
-        <Input
-          id="recoveryStartDate"
-          name="recoveryStartDate"
-          type="date"
-          required
-          max={today}
-          value={recoveryStartDate}
-          onChange={(event) => setRecoveryStartDate(event.target.value)}
-        />
-        <p className="text-xs text-muted-foreground">Your streak counts from this day. You can change it later.</p>
-      </div>
+      {!hasDisplayName && (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="displayName">Display name</Label>
+          <Input
+            id="displayName"
+            name="displayName"
+            required
+            minLength={3}
+            maxLength={30}
+            autoComplete="off"
+            defaultValue={state.values?.displayName}
+            key={state.values?.displayName}
+            aria-invalid={state.field === "displayName" || undefined}
+            aria-describedby={state.field === "displayName" ? "onboarding-error displayName-help" : "displayName-help"}
+          />
+          <p id="displayName-help" className="text-xs text-muted-foreground">
+            This is how other members will see you. Please don&apos;t use your real name.
+          </p>
+        </div>
+      )}
+      <RecoveryDateFields
+        journeyStart={journeyStart}
+        lastFall={lastFall}
+        today={today}
+        onJourneyStartChange={setJourneyStart}
+        onLastFallChange={setLastFall}
+        errorField={state.field}
+        errorId="onboarding-error"
+      />
       <div className="flex flex-col gap-2">
         <Label htmlFor="timezone">Your time zone</Label>
         <select
@@ -83,7 +86,7 @@ export function OnboardingForm() {
         <p className="text-xs text-muted-foreground">Used to decide when your day starts and ends.</p>
       </div>
       {state.message && (
-        <p role="alert" className="text-sm text-destructive">
+        <p id="onboarding-error" role="alert" className="text-sm text-destructive">
           {state.message}
         </p>
       )}
