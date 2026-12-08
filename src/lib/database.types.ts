@@ -131,32 +131,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"member_seen": {
-                  Row: {
-                    "area": string,"seen_at": string,"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "area": string,"seen_at"?: string,"user_id": string
-                  }
-                  Update: {
-                    "area"?: string,"seen_at"?: string,"user_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "member_seen_user_id_fkey"
-      columns: ["user_id"]
-isOneToOne: false
-      referencedRelation: "member_directory"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "member_seen_user_id_fkey"
-      columns: ["user_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"member_recovery": {
                   Row: {
                     "created_at": string,"journey_start": string,"last_fall_date": string | null,"updated_at": string,"user_id": string
@@ -179,6 +153,32 @@ isOneToOne: true
       foreignKeyName: "member_recovery_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"member_seen": {
+                  Row: {
+                    "area": string,"seen_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area": string,"seen_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "area"?: string,"seen_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_seen_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "member_directory"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "member_seen_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
