@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dismissKey, milestoneToOffer } from "./milestone-offer";
 
-const base = { userId: "member-a", recoveryStartDate: "2026-11-01", timeZone: "UTC", sharedPostTimes: [], dismissed: undefined };
+const base = { userId: "member-a", streakStart: "2026-11-01", timeZone: "UTC", sharedPostTimes: [], dismissed: undefined };
 
 describe("milestoneToOffer", () => {
   it("offers nothing before the first milestone", () => {
@@ -31,7 +31,7 @@ describe("milestoneToOffer", () => {
     const dismissed = dismissKey("member-a", "2026-11-01", 7);
     expect(milestoneToOffer({ ...base, streak: 9, dismissed })).toBeNull();
     expect(milestoneToOffer({ ...base, streak: 14, dismissed })).toEqual({ days: 14, shared: false });
-    expect(milestoneToOffer({ ...base, recoveryStartDate: "2026-11-02", streak: 8, dismissed })).toEqual({
+    expect(milestoneToOffer({ ...base, streakStart: "2026-11-02", streak: 8, dismissed })).toEqual({
       days: 7,
       shared: false,
     });

@@ -15,15 +15,13 @@ export function addDays(date: string, days: number): string {
   return new Date(toUtcMs(date) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
-export type PartnerStreak = { current: number; longest: number };
+export type PartnerRecovery = { journey: number; current: number; best: number };
 
-/** Current streak (days since the recovery start date) and the longest streak so far. */
-export function partnerStreak(recoveryStartDate: string | null, longestStreak: number, today: string): PartnerStreak {
-  const current = recoveryStartDate ? daysBetween(recoveryStartDate, today) : 0;
-  return { current, longest: Math.max(current, longestStreak) };
-}
+type PartnerRecoveryRow = { journey_days: number; current_streak: number; best_streak: number };
 
-export function formatDays(days: number): string {
-  if (days === 0) return "Fresh start today";
-  return days === 1 ? "1 day" : `${days} days`;
+/** Whole numbers from partner_recovery(); null when the function returned no row. */
+export function toPartnerRecovery(rows: readonly PartnerRecoveryRow[] | null | undefined): PartnerRecovery | null {
+  const row = rows?.[0];
+  if (!row) return null;
+  return { journey: row.journey_days, current: row.current_streak, best: row.best_streak };
 }

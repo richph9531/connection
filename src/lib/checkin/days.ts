@@ -33,18 +33,3 @@ export function formatDay(date: string, style: "long" | "short" = "long"): strin
     ? `${parts.weekday}, ${parts.day} ${parts.month} ${parts.year}`
     : `${parts.weekday} ${parts.day} ${parts.month}`;
 }
-
-/**
- * Values for restarting the streak from `today`, keeping the longest streak so far.
- * Returns null when the streak already starts today.
- */
-export function streakReset(
-  profile: { recovery_start_date: string; longest_streak: number },
-  today: string,
-): { recovery_start_date: string; longest_streak: number } | null {
-  if (profile.recovery_start_date >= today) return null;
-  return {
-    recovery_start_date: today,
-    longest_streak: Math.max(profile.longest_streak, daysBetween(profile.recovery_start_date, today)),
-  };
-}

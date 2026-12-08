@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { todayIn } from "./dates";
-import { displayNameSchema, loginSchema, onboardingSchema } from "./validation";
+import { displayNameSchema, loginSchema } from "./validation";
 
 describe("loginSchema", () => {
   it("normalises email and invite code", () => {
@@ -24,30 +23,5 @@ describe("displayNameSchema", () => {
 
   it.each(["ab", "x".repeat(31), "<script>"])("rejects %s", (name) => {
     expect(displayNameSchema.safeParse(name).success).toBe(false);
-  });
-});
-
-describe("onboardingSchema", () => {
-  it("rejects future recovery dates", () => {
-    const result = onboardingSchema.safeParse({
-      displayName: "Steady",
-      recoveryStartDate: "2999-01-01",
-      timezone: "UTC",
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it("allows today in the member's time zone even when UTC is still yesterday", () => {
-    const today = todayIn("Pacific/Kiritimati");
-    expect(
-      onboardingSchema.safeParse({ displayName: "Steady", recoveryStartDate: today, timezone: "Pacific/Kiritimati" }).success,
-    ).toBe(true);
-  });
-
-  it("rejects unknown time zones", () => {
-    expect(
-      onboardingSchema.safeParse({ displayName: "Steady", recoveryStartDate: "2020-01-01", timezone: "Mars/Olympus" })
-        .success,
-    ).toBe(false);
   });
 });

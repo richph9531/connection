@@ -29,15 +29,6 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((toUtc(to) - toUtc(from)) / DAY_MS);
 }
 
-/** Days since the recovery start date, in the member's own calendar. Never negative. */
-export function currentStreakDays(recoveryStartDate: string, today: string): number {
-  return Math.max(0, daysBetween(recoveryStartDate, today));
-}
-
-export function longestStreakDays(storedLongest: number, current: number): number {
-  return Math.max(storedLongest, current);
-}
-
 export function isMilestone(days: number): boolean {
   return (MILESTONES as readonly number[]).includes(days);
 }
@@ -138,10 +129,6 @@ export function formatDate(date: string): string {
 }
 
 /** True if a milestone post was shared during the current streak (dates in the member's time zone). */
-export function sharedInCurrentStreak(
-  postCreatedAt: readonly string[],
-  recoveryStartDate: string,
-  timeZone: string,
-): boolean {
-  return postCreatedAt.some((createdAt) => todayIn(timeZone, new Date(createdAt)) >= recoveryStartDate);
+export function sharedInCurrentStreak(postCreatedAt: readonly string[], streakStart: string, timeZone: string): boolean {
+  return postCreatedAt.some((createdAt) => todayIn(timeZone, new Date(createdAt)) >= streakStart);
 }

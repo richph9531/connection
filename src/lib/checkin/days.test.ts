@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysBetween, formatDay, isIsoDate, streakReset } from "./days";
+import { daysBetween, formatDay, isIsoDate } from "./days";
 
 describe("isIsoDate", () => {
   it("accepts real dates only", () => {
@@ -25,22 +25,5 @@ describe("formatDay", () => {
   it("formats without shifting the date", () => {
     expect(formatDay("2026-11-24")).toBe("Tuesday, 24 November 2026");
     expect(formatDay("2026-11-24", "short")).toBe("Tue 24 Nov");
-  });
-});
-
-describe("streakReset", () => {
-  it("restarts from today and keeps the longest streak", () => {
-    expect(streakReset({ recovery_start_date: "2026-11-01", longest_streak: 5 }, "2026-11-24")).toEqual({
-      recovery_start_date: "2026-11-24",
-      longest_streak: 23,
-    });
-    expect(streakReset({ recovery_start_date: "2026-11-20", longest_streak: 40 }, "2026-11-24")).toEqual({
-      recovery_start_date: "2026-11-24",
-      longest_streak: 40,
-    });
-  });
-
-  it("does nothing when the streak already starts today", () => {
-    expect(streakReset({ recovery_start_date: "2026-11-24", longest_streak: 3 }, "2026-11-24")).toBeNull();
   });
 });
