@@ -104,8 +104,12 @@ Before opening a PR, run `pnpm lint && pnpm typecheck && pnpm test && pnpm db:te
 
 - **Supabase:** project ref `oebhdzugvqcqghyksius` (region eu-west-1). **Vercel:** project `connection`. **DNS:** Vercel DNS for `joinconnection.co.za`.
 - **Email:** Supabase sends login emails through Resend SMTP from `no-reply@joinconnection.co.za`. Only that domain is allowed as a redirect URL.
-- **Auto-deploy is off,** because Vercel's GitHub link doesn't work. Deploy manually after a PR is merged:
-  1. **Migrations first:** `supabase db push --linked --password "$SUPABASE_DB_PASSWORD" --yes`, with `SUPABASE_ACCESS_TOKEN` set. Confirm it succeeded, and don't pipe it into `tail`.
-  2. **Then the site, from a git-free copy.** Vercel rejects merge commits whose author isn't on the Vercel team. Run `git archive HEAD | tar -x -C /tmp/deploy && cp -r .vercel /tmp/deploy && cd /tmp/deploy && npx vercel deploy --prod --yes --token "$VERCEL_TOKEN"`.
-  3. **Smoke-test:** `/help` returns 200, and `/checkin` returns 307 when logged out.
+- **Deploys are automatic.** `.github/workflows/deploy.yml` runs after CI passes on a push to `main`, or by hand from Actions → Deploy → Run workflow. It does three things, in order:
+  1. **Migrations first:** `supabase db push --linked`.
+  2. **Then the site:** `vercel deploy --prod` from a copy without git history, because Vercel rejects commits whose author isn't on the Vercel team.
+  3. **Smoke test:** `/help` must return 200, and `/checkin` must return 307 when logged out.
+- **Repository secrets the deploy needs:** `SUPABASE_ACCESS_TOKEN` and `VERCEL_TOKEN`. No database password is needed, because the Supabase CLI gets a temporary login through the access token.
+- **To deploy by hand from a machine,** with the same tokens in the environment:
+  1. Run `supabase db push --linked --password "$SUPABASE_DB_PASSWORD" --yes`.
+  2. Run `git archive HEAD | tar -x -C /tmp/deploy && cp -r .vercel /tmp/deploy && cd /tmp/deploy && npx vercel deploy --prod --yes --token "$VERCEL_TOKEN"`.
 - **Tokens:** these come from the environment and are never committed: Supabase access token, Supabase DB password, Vercel token, and Resend keys.

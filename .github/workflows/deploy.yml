@@ -1,0 +1,83 @@
+name: Deploy
+
+# Deploys main to production after CI passes on it: database migrations first, then the site.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    env:
+      SUPABASE_PROJECT_REF: oebhdzugvqcqghyksius
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: team_L2tpAi5XpeWIvVH5NC3ehKeV
+      VERCEL_PROJECT_ID: prj_bMlH0qNpXi8yxZC1xVudfPvVA3Iy
+      SITE_URL: https://joinconnection.co.za
+    steps:
+      # Always deploy the current main, and only once its own CI has passed. A stale CI run that
+      # replaced a pending deploy still ships the latest green main, and never rolls production back.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Check main has passed CI
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          ci=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$sha" --event push --limit 1 --json conclusion --jq '.[0].conclusion // ""')
+          if [ "$ci" = success ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "Deploying ${sha::7}"
+          else
+            echo "::notice::Skipping: CI for ${sha::7} is '${ci:-pending}'. Its own CI run will trigger the deploy."
+          fi
+      - uses: supabase/setup-cli@v1
+        if: steps.latest.outputs.deploy == 'true'
+        with:
+          version: 3.3.0
+      - name: Check secrets are set
+        if: steps.latest.outputs.deploy == 'true'
+        run: |
+          for name in SUPABASE_ACCESS_TOKEN VERCEL_TOKEN; do
+            if [ -z "${!name}" ]; then echo "::error::Missing repository secret $name"; exit 1; fi
+          done
+      - name: Push database migrations
+        if: steps.latest.outputs.deploy == 'true'
+        run: |
+          supabase link --project-ref "$SUPABASE_PROJECT_REF"
+          supabase db push --linked --yes
+      # Deploy from a copy without git history: Vercel rejects commits whose author isn't on the Vercel team.
+      - name: Deploy site to Vercel
+        if: steps.latest.outputs.deploy == 'true'
+        run: |
+          deploy_dir="$RUNNER_TEMP/deploy"
+          mkdir -p "$deploy_dir"
+          git archive HEAD | tar -x -C "$deploy_dir"
+          cd "$deploy_dir"
+          npx -y vercel@68 deploy --prod --yes --token "$VERCEL_TOKEN"
+      - name: Smoke test
+        if: steps.latest.outputs.deploy == 'true'
+        run: |
+          for attempt in 1 2 3 4 5; do
+            help=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/help")
+            checkin=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/checkin")
+            if [ "$help" = 200 ] && [ "$checkin" = 307 ]; then echo "Live: /help $help, /checkin $checkin"; exit 0; fi
+            echo "Attempt $attempt: /help $help, /checkin $checkin"; sleep 10
+          done
+          exit 1
