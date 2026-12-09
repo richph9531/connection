@@ -9,7 +9,7 @@ test("a member checks in, edits it, sees history and a hard day keeps the journe
   await expect(page.getByRole("heading", { name: "Daily check-in" })).toBeVisible();
 
   await page.getByText("Yes", { exact: true }).click();
-  await page.getByLabel("Good", { exact: true }).check({ force: true });
+  await page.getByRole("radio", { name: "Good", exact: true }).check({ force: true });
   await page.getByLabel("Urge level").fill("3");
   await page.getByText("Stress", { exact: true }).click();
   await page.getByText("Late-night phone", { exact: true }).click();
@@ -24,7 +24,7 @@ test("a member checks in, edits it, sees history and a hard day keeps the journe
   // The saved values come back after a reload, ready to edit.
   await page.reload();
   await expect(page.getByLabel("Urge level")).toHaveValue("3");
-  await expect(page.getByLabel("Good", { exact: true })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Good", exact: true })).toBeChecked();
   await expect(page.getByLabel("Private note")).toHaveValue("Went for a walk instead.");
 
   // Edit today's check-in: a hard day gets a compassionate message and starts a new streak tomorrow.
@@ -69,7 +69,7 @@ test("a form left open from a previous day is not saved onto today", async ({ pa
   await joinAsNewMember(page);
   await page.goto("/checkin");
   await page.getByText("Yes", { exact: true }).click();
-  await page.getByLabel("Good", { exact: true }).check({ force: true });
+  await page.getByRole("radio", { name: "Good", exact: true }).check({ force: true });
   await page.locator('input[name="date"]').evaluate((input: HTMLInputElement) => {
     input.value = "2001-01-01";
   });
@@ -82,7 +82,7 @@ test("a form left open from a previous day is not saved onto today", async ({ pa
 test("a member adds and removes triggers, and the list stays for later check-ins", async ({ page }) => {
   await joinAsNewMember(page);
   await page.getByText("Yes", { exact: true }).click();
-  await page.getByLabel("Good", { exact: true }).check({ force: true });
+  await page.getByRole("radio", { name: "Good", exact: true }).check({ force: true });
 
   await page.getByRole("button", { name: "Edit my triggers" }).click();
   await page.getByRole("button", { name: "Remove Conflict" }).click();
@@ -116,7 +116,7 @@ test("saving from an older tab does not undo trigger list changes", async ({ pag
   await older.goto("/checkin");
 
   await page.getByText("Yes", { exact: true }).click();
-  await page.getByLabel("Good", { exact: true }).check({ force: true });
+  await page.getByRole("radio", { name: "Good", exact: true }).check({ force: true });
   await page.getByRole("button", { name: "Edit my triggers" }).click();
   await page.getByRole("button", { name: "Remove Boredom" }).click();
   await page.getByRole("button", { name: "Save check-in" }).click();

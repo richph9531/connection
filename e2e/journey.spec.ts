@@ -16,7 +16,7 @@ test("two members use every part of Connection together", async ({ browser, page
 
   // Ann checks in and shares it with her future partner.
   await page.getByText("Yes", { exact: true }).click();
-  await page.getByLabel("Good", { exact: true }).check({ force: true });
+  await page.getByRole("radio", { name: "Good", exact: true }).check({ force: true });
   await page.getByLabel("Urge level").fill("2");
   await page.getByLabel("Private note").fill(`ann secret ${stamp}`);
   await page.getByRole("button", { name: "Save check-in" }).click();
