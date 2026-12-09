@@ -36,6 +36,7 @@ test("member pages meet WCAG 2.1 AA at 375px", async ({ page }) => {
     "/partner",
     "/account",
     "/moderation",
+    "/moderation?tab=history",
     "/moderation?tab=invites",
     "/moderation?tab=members",
   ]) {

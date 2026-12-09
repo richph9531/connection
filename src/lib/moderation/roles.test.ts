@@ -11,8 +11,8 @@ describe("isModerator", () => {
 
 describe("tabsFor / resolveTab", () => {
   it("shows the members tab to admins only", () => {
-    expect(tabsFor("moderator")).toEqual(["reports", "invites"]);
-    expect(tabsFor("admin")).toEqual(["reports", "invites", "members"]);
+    expect(tabsFor("moderator")).toEqual(["reports", "history", "invites"]);
+    expect(tabsFor("admin")).toEqual(["reports", "history", "invites", "members"]);
   });
 
   it("falls back to reports for unknown or forbidden tabs", () => {
