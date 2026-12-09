@@ -14,6 +14,8 @@ export type ReportItem = ReportGroup & {
   deleted: boolean;
 };
 
+export type HistoryItem = ReportItem & { outcome: "accepted" | "rejected" };
+
 export type RemovedItem = {
   kind: "post" | "comment";
   id: string;
@@ -36,16 +38,9 @@ async function displayNames(supabase: Client, ids: (string | null)[]): Promise<M
   return new Map((data ?? []).flatMap((row) => (row.id && row.display_name ? [[row.id, row.display_name]] : [])));
 }
 
-export async function loadOpenReports(supabase: Client): Promise<ReportItem[]> {
-  const { data: reports, error } = await supabase
-    .from("reports")
-    .select("id, post_id, comment_id, reason, created_at, reported_author_id")
-    .eq("status", "open")
-    .order("created_at", { ascending: true })
-    .limit(200);
-  if (error) throw error;
+type ReportStatus = "open" | "resolved" | "dismissed";
 
-  const groups = groupReports(reports ?? []);
+async function attachContent(supabase: Client, groups: ReportGroup[]): Promise<ReportItem[]> {
   const postIds = groups.filter((group) => group.kind === "post").map((group) => group.id);
   const commentIds = groups.filter((group) => group.kind === "comment").map((group) => group.id);
 
@@ -76,6 +71,46 @@ export async function loadOpenReports(supabase: Client): Promise<ReportItem[]> {
       deleted: !row,
     };
   });
+}
+
+export async function loadOpenReports(supabase: Client): Promise<ReportItem[]> {
+  const { data: reports, error } = await supabase
+    .from("reports")
+    .select("id, post_id, comment_id, reason, created_at, reported_author_id")
+    .eq("status", "open")
+    .order("created_at", { ascending: true })
+    .limit(200);
+  if (error) throw error;
+  return attachContent(supabase, groupReports(reports ?? []));
+}
+
+/** Reports a moderator has already decided on, newest first. "resolved" means accepted, "dismissed" means rejected. */
+export async function loadReportHistory(supabase: Client): Promise<HistoryItem[]> {
+  const { data: reports, error } = await supabase
+    .from("reports")
+    .select("id, post_id, comment_id, reason, created_at, reported_author_id, status")
+    .neq("status", "open")
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) throw error;
+
+  const rows = reports ?? [];
+  const decided: { status: ReportStatus; groups: ReportGroup[] }[] = (["resolved", "dismissed"] as const).map(
+    (status) => ({ status, groups: groupReports(rows.filter((row) => row.status === status)) }),
+  );
+  const items = await attachContent(
+    supabase,
+    decided.flatMap((entry) => entry.groups),
+  );
+  let offset = 0;
+  const result: HistoryItem[] = [];
+  for (const entry of decided) {
+    for (const item of items.slice(offset, offset + entry.groups.length)) {
+      result.push({ ...item, outcome: entry.status === "resolved" ? "accepted" : "rejected" });
+    }
+    offset += entry.groups.length;
+  }
+  return result.sort((a, b) => b.firstReportedAt.localeCompare(a.firstReportedAt));
 }
 
 /** All removed content, so anything can still be restored (a small community keeps this list short). */

@@ -3,6 +3,7 @@ import { CreateInviteForm } from "@/components/moderation/create-invite-form";
 import { InviteList } from "@/components/moderation/invite-list";
 import { MemberRoles } from "@/components/moderation/member-roles";
 import { ModerationTabs } from "@/components/moderation/moderation-tabs";
+import { ReportHistory } from "@/components/moderation/report-history";
 import { RemovedList } from "@/components/moderation/removed-list";
 import { ReportList } from "@/components/moderation/report-list";
 import { requireProfile } from "@/lib/profile";
@@ -10,6 +11,7 @@ import {
   loadInvites,
   loadMembers,
   loadOpenReports,
+  loadReportHistory,
   loadRemovedContent,
 } from "@/lib/moderation/queries";
 import { isModerator, resolveTab, tabsFor } from "@/lib/moderation/roles";
@@ -47,6 +49,20 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
             <RemovedList items={await loadRemovedContent(supabase)} timeZone={profile.timezone} />
           </section>
         </>
+      )}
+
+      {tab === "history" && (
+        <section aria-labelledby="history-heading" className="flex flex-col gap-3">
+          <div>
+            <h2 id="history-heading" className="font-semibold">
+              Report history
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Every reported post and comment that has been decided. Accepted means the report was upheld; rejected means it was dismissed.
+            </p>
+          </div>
+          <ReportHistory items={await loadReportHistory(supabase)} timeZone={profile.timezone} />
+        </section>
       )}
 
       {tab === "invites" && (

@@ -3,7 +3,7 @@ import { LinkPending } from "@/components/layout/link-pending";
 import { cn } from "@/lib/utils";
 import type { ModerationTab } from "@/lib/moderation/roles";
 
-const LABELS: Record<ModerationTab, string> = { reports: "Reports", invites: "Invites", members: "Members" };
+const LABELS: Record<ModerationTab, string> = { reports: "Reports", history: "History", invites: "Invites", members: "Members" };
 
 export function ModerationTabs({ tabs, current }: { tabs: ModerationTab[]; current: ModerationTab }) {
   return (

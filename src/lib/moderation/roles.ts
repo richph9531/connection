@@ -7,7 +7,7 @@ export const ROLE_LABELS: Record<MemberRole, string> = {
   admin: "Admin",
 };
 
-export const MODERATION_TABS = ["reports", "invites", "members"] as const;
+export const MODERATION_TABS = ["reports", "history", "invites", "members"] as const;
 export type ModerationTab = (typeof MODERATION_TABS)[number];
 
 export function isModerator(role: MemberRole): boolean {
@@ -15,7 +15,7 @@ export function isModerator(role: MemberRole): boolean {
 }
 
 export function tabsFor(role: MemberRole): ModerationTab[] {
-  return role === "admin" ? [...MODERATION_TABS] : ["reports", "invites"];
+  return role === "admin" ? [...MODERATION_TABS] : ["reports", "history", "invites"];
 }
 
 export function resolveTab(requested: string | string[] | undefined, role: MemberRole): ModerationTab {
