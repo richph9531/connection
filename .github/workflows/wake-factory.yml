@@ -1,0 +1,18 @@
+name: Wake factory
+on:
+    issues:
+        types: [labeled]
+    pull_request:
+        types: [labeled]
+jobs:
+    wake:
+        if: ${{ github.event.label.name == 'factory:ready' || github.event.label.name == 'factory:fix' }}
+        runs-on: ubuntu-latest
+        steps:
+            - name: Trigger Foreman
+              run: |
+                  curl -fsS -X POST \
+                    -H "Authorization: Bearer ${{ secrets.FACTORY_DISPATCH_TOKEN }}" \
+                    -H "Accept: application/vnd.github+json" \
+                    https://api.github.com/repos/richph9531/factory/actions/workflows/foreman.yml/dispatches \
+                    -d '{"ref":"main"}'
