@@ -26,7 +26,7 @@ Language: English. Works well on phones (most members will use it on mobile).
 ### F1. Daily check-in
 - One check-in per day, editable that day. Fields:
   - Stayed clean today? (yes/no)
-  - Mood (1–5 faces)
+  - Mood (1–6 faces, an even number so there is no neutral middle)
   - Urge level (0–10 slider)
   - Triggers (multi-select: stress, boredom, loneliness, tiredness, late-night phone, conflict, other)
   - Private journal note (optional, never shared)

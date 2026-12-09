@@ -45,7 +45,7 @@ select throws_ok(
 );
 select throws_ok(
   $$ insert into public.check_ins (user_id, date, clean, mood, urge_level) values (auth.uid(), current_date - 1, true, 6, 1) $$,
-  '23514', null, 'mood must be 1-5'
+  '23514', null, 'mood must be 1-6'
 );
 select throws_ok(
   $$ insert into public.check_ins (user_id, date, clean, mood, urge_level) values (auth.uid(), current_date - 1, true, 3, 11) $$,

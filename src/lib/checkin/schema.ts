@@ -21,7 +21,7 @@ export const checkInSchema = z.object({
     .number("Please choose a mood.")
     .int("Please choose a mood.")
     .min(1, "Please choose a mood.")
-    .max(5, "Please choose a mood."),
+    .max(6, "Please choose a mood."),
   urgeLevel: z.coerce
     .number("Please choose an urge level.")
     .int("Please choose an urge level.")

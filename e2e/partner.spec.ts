@@ -25,7 +25,7 @@ test("members can partner up, see shared check-ins and end the partnership", asy
   addCheckIn(ben.displayName, {
     daysAgo: 0,
     clean: true,
-    mood: 4,
+    mood: 5,
     urge: 3,
     triggers: ["stress", "late-night phone"],
     note: "ben private journal note",

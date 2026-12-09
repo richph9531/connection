@@ -36,7 +36,7 @@ describe("pageFromParam", () => {
 
 describe("options", () => {
   it("labels moods and triggers", () => {
-    expect(moodFor(5)?.label).toBe("Great");
+    expect(moodFor(6)?.label).toBe("Great");
     expect(moodFor(9)).toBeUndefined();
     expect(triggerLabel("late_night_phone")).toBe("Late-night phone");
   });
