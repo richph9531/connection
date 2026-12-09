@@ -19,12 +19,14 @@ export const DEFAULT_TRIGGER_LIST: string[] = [...TRIGGER_VALUES];
 export const TRIGGER_MAX_LENGTH = 40;
 export const TRIGGER_LIST_MAX = 30;
 
+// Six options (an even number) so there is no neutral middle to pick.
 export const MOODS = [
   { value: 1, face: "😞", label: "Very low" },
   { value: 2, face: "🙁", label: "Low" },
-  { value: 3, face: "😐", label: "Okay" },
-  { value: 4, face: "🙂", label: "Good" },
-  { value: 5, face: "😄", label: "Great" },
+  { value: 3, face: "😕", label: "A bit low" },
+  { value: 4, face: "🙂", label: "Fairly good" },
+  { value: 5, face: "😊", label: "Good" },
+  { value: 6, face: "😄", label: "Great" },
 ] as const;
 
 export function moodFor(value: number) {

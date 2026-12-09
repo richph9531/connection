@@ -52,7 +52,7 @@ describe("parseCheckInForm", () => {
   });
 
   it("rejects out-of-range values and unknown triggers", () => {
-    expect(parseCheckInForm(form({ ...valid, mood: "6" })).result.success).toBe(false);
+    expect(parseCheckInForm(form({ ...valid, mood: "7" })).result.success).toBe(false);
     expect(parseCheckInForm(form({ ...valid, mood: "2.5" })).result.success).toBe(false);
     expect(parseCheckInForm(form({ ...valid, urgeLevel: "11" })).result.success).toBe(false);
     expect(parseCheckInForm(form({ ...valid, urgeLevel: "-1" })).result.success).toBe(false);

@@ -1,13 +1,7 @@
-export const MOODS: Record<number, { face: string; label: string }> = {
-  1: { face: "😞", label: "Very low" },
-  2: { face: "🙁", label: "Low" },
-  3: { face: "😐", label: "Okay" },
-  4: { face: "🙂", label: "Good" },
-  5: { face: "😄", label: "Great" },
-};
+import { MOODS } from "@/lib/checkin/options";
 
 export function moodFor(mood: number) {
-  return MOODS[mood] ?? MOODS[3];
+  return MOODS.find((m) => m.value === mood) ?? MOODS[3];
 }
 
 /** "late_night_phone" or "late-night phone" -> "Late-night phone". */

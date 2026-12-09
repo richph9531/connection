@@ -196,7 +196,7 @@ function CheckInFields({
 
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-medium">Mood</legend>
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
             {MOODS.map((mood) => (
               <label key={mood.value} className={cn(choice, "h-16 flex-col gap-0.5 px-0.5")}>
                 <input

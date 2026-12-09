@@ -18,9 +18,9 @@ describe("formatTrigger", () => {
 
 describe("moodFor", () => {
   it("maps 1-5 to faces and falls back for unknown values", () => {
-    expect(moodFor(5).label).toBe("Great");
+    expect(moodFor(6).label).toBe("Great");
     expect(moodFor(1).label).toBe("Very low");
-    expect(moodFor(9).label).toBe("Okay");
+    expect(moodFor(9).label).toBe("Fairly good");
   });
 });
 
