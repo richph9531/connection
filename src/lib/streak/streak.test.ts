@@ -131,3 +131,24 @@ describe("calendar", () => {
     expect(resolveMonth("nonsense", "2026-11-24")).toBe("2026-11");
   });
 });
+
+describe("month helpers", () => {
+  it("shifts months across year boundaries", async () => {
+    const { shiftMonth, resolveMonth, monthBounds, monthGrid } = await import("./streak");
+    expect(shiftMonth("2025-12", 1)).toBe("2026-01");
+    expect(shiftMonth("2026-01", -1)).toBe("2025-12");
+    expect(resolveMonth("2026-03", "2026-05-10")).toBe("2026-03");
+    expect(resolveMonth("2026-09", "2026-05-10")).toBe("2026-05");
+    expect(resolveMonth("junk", "2026-05-10")).toBe("2026-05");
+    expect(monthBounds("2024-02")).toEqual({ first: "2024-02-01", last: "2024-02-29" });
+    const grid = monthGrid("2026-05");
+    expect(grid.every((w) => w.length === 7)).toBe(true);
+    expect(grid[0].indexOf("2026-05-01")).toBe(4); // Friday, Monday-first
+  });
+
+  it("formats dates in plain English", async () => {
+    const { formatDate, formatMonth } = await import("./streak");
+    expect(formatDate("2026-05-01")).toBe("1 May 2026");
+    expect(formatMonth("2026-05")).toBe("May 2026");
+  });
+});
