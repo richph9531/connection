@@ -1,7 +1,7 @@
 # House rules for every agent working on Connection
 
 - Read docs/SPEC.md and docs/TICKETS.md before starting. Only build your ticket.
-- Privacy: never show real names or emails to other members; journal notes are visible only to their author; every table has RLS.
+- Privacy: never show emails to other members, and show only `display_name` (each member chooses whether it is anonymous or recognisable); journal notes are visible only to their author; every table has RLS.
 - No third-party analytics, trackers, or ads. Never log check-in content or notes.
 - Tone: encouraging, never shaming.
 - Stay inside your feature's folders. Don't edit another feature's files.

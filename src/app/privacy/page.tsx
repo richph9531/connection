@@ -7,7 +7,10 @@ const VISIBILITY: { what: string; who: string }[] = [
   { what: "Your private journal notes", who: "Only you. Not your partner, not moderators, not other members." },
   { what: "Your list of triggers to choose from", who: "Only you." },
   { what: "Your email address", who: "Nobody else. It is only used to send you login links." },
-  { what: "Your display name", who: "Signed-in members of Connection." },
+  {
+    what: "Your display name",
+    who: "Signed-in members of Connection. It is your choice whether it keeps you anonymous or lets others recognise you. Members only ever see this name, never your email.",
+  },
   { what: "Posts, comments and reactions", who: "Signed-in members of Connection." },
   {
     what: "Check-ins you choose to share (clean day, mood, urge level, triggers, heart idols)",
@@ -39,7 +42,10 @@ export default function PrivacyPage() {
         </h2>
         <ul className="list-disc space-y-1 pl-5 text-sm">
           <li>Your email address, so we can send you a login link. There are no passwords.</li>
-          <li>The display name and time zone you chose when you joined.</li>
+          <li>
+            The display name and time zone you chose when you joined. Your display name can be anonymous or
+            recognisable: that is up to you.
+          </li>
           <li>
             Your recovery journey start date and, if you gave one, the date you last fell. Your streaks and streak
             history are worked out from these and your check-ins. Only you can see the dates. An accountability
