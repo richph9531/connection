@@ -52,7 +52,7 @@ export function AppHeader({
   const dotted = dottedHrefs(alerts, pathname).filter((href) => items.some((item) => item.href === href));
   return (
     <header
-      className="flex flex-wrap items-center gap-x-2 gap-y-3 rounded-2xl bg-card/70 p-3 shadow-sm ring-1 ring-border backdrop-blur"
+      className="sticky top-2 z-40 flex max-h-[calc(100dvh-1rem)] flex-wrap items-center gap-x-2 gap-y-3 overflow-y-auto rounded-2xl bg-card/95 p-3 shadow-sm ring-1 ring-border backdrop-blur"
       onKeyDown={(event) => {
         if (event.key !== "Escape" || !open) return;
         setOpen(false);
