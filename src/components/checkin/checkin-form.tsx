@@ -97,7 +97,7 @@ export function CheckInForm({
           Check-in saved. Well done for showing up today.
         </p>
       )}
-      <Button type="submit" size="lg" className="sticky bottom-3 h-12 text-base shadow-lg" disabled={pending}>
+      <Button type="submit" size="lg" className="h-12 text-base" disabled={pending}>
         {pending ? "Saving…" : isUpdate ? "Update check-in" : "Save check-in"}
       </Button>
     </form>
@@ -268,8 +268,8 @@ function CheckInFields({
           </Button>
         }
       >
-        <fieldset className="flex flex-col gap-2">
-          <legend className={group}>Surface level</legend>
+        <fieldset className="flex flex-col gap-3">
+          <legend className={cn(group, "float-left mb-1 w-full")}>Surface level</legend>
           {editingTriggers && <p className="text-xs text-muted-foreground">Changes apply from today onwards.</p>}
           <input type="hidden" name="triggerList" value={JSON.stringify(values.triggerOptions)} />
           {values.triggerListEdited && <input type="hidden" name="triggerListEdited" value="yes" />}
@@ -384,7 +384,9 @@ function CheckInFields({
             onChange={(event) => set("note", event.target.value)}
           />
         </div>
+      </Section>
 
+      <Section title="Share with partner">
         <div className="flex items-start gap-3">
           <input
             id="shareWithPartner"

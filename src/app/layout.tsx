@@ -15,7 +15,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="scroll-pt-24 scroll-pb-20">
       <body className={`${geistSans.variable} flex min-h-dvh flex-col bg-background font-sans antialiased`}>
         <div className="flex-1">{children}</div>
         <SiteFooter />

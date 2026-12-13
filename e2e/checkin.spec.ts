@@ -150,8 +150,6 @@ test("a half-filled check-in survives leaving the page and refreshing, with hear
   await expect(page.getByLabel("Comfort")).toBeChecked();
   await expect(page.getByLabel("Boredom")).toBeChecked();
   await expect(page.getByLabel("No", { exact: true })).toBeChecked();
-  // Full-page captures draw the sticky save button mid-page; pin it to the end for the screenshot.
-  await page.addStyleTag({ content: "button[type=submit] { position: static !important; }" });
   await page.screenshot({ path: "test-results/heart-idols.png", fullPage: true });
 
   await page.getByRole("button", { name: "Save check-in" }).click();
