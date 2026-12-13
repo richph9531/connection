@@ -33,8 +33,8 @@ export function ComposeForm() {
       />
       <div className="flex items-start justify-between gap-3">
         <p id="post-body-hint" className="text-xs text-muted-foreground">
-          Visible to all members. Please leave out real names and anything that
-          could identify you.
+          Visible to all members. Please protect others&apos; privacy and leave out
+          other people&apos;s real names or personal details.
         </p>
         <span
           className="shrink-0 text-xs tabular-nums text-muted-foreground"

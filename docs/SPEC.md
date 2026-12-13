@@ -5,7 +5,7 @@ Members check in daily and share progress in their recovery from porn addiction.
 Language: English. Works well on phones (most members will use it on mobile).
 
 ## Principles
-1. **Safety and privacy first.** Members use an anonymous display name. Real names and emails are never shown to other members.
+1. **Safety and privacy first.** Each member chooses their own display name, either anonymous or one that lets others recognise them. Other members only ever see that chosen display name; emails are never shown to other members.
 2. **Private by default.** Check-ins and journal notes are private unless the member chooses to share.
 3. **Encouraging, never shaming.** Use supportive wording, especially around relapse ("Every day is a fresh start").
 4. **Simple.** A daily check-in takes under 60 seconds.

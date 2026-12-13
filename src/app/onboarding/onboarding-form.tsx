@@ -54,7 +54,7 @@ export function OnboardingForm({ hasDisplayName }: { hasDisplayName: boolean }) 
             aria-describedby={state.field === "displayName" ? "onboarding-error displayName-help" : "displayName-help"}
           />
           <p id="displayName-help" className="text-xs text-muted-foreground">
-            This is how other members will see you. Please don&apos;t use your real name.
+            This is how other members will see you in the community. It&apos;s up to you — choose a name that keeps you anonymous, or one that lets others recognise you.
           </p>
         </div>
       )}

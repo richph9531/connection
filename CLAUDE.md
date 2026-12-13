@@ -11,7 +11,7 @@ Connection is a private, invite-only web app for a STOP recovery community (porn
 
 ## Non-negotiable rules
 
-- **Privacy first.** Never show real names or emails to other members. Show only `display_name`, and read other members' names from the `member_directory` view, never from `profiles`. Private journal notes (`check_ins.note`) are visible only to their author: never to partners, moderators or admins, and never in logs.
+- **Privacy first.** Never show emails to other members. Show only `display_name` (each member chooses whether it is anonymous or recognisable, so do not restrict or second-guess it), and read other members' names from the `member_directory` view, never from `profiles`. Private journal notes (`check_ins.note`) are visible only to their author: never to partners, moderators or admins, and never in logs.
 - **Every table has RLS.** New tables need RLS enabled, minimal grants, and pgTAP tests in `supabase/tests/`.
 - No third-party analytics, trackers or ads. No service-role key in app code.
 - Tone: encouraging, never shaming. A relapse is "a fresh start", not a failure.
