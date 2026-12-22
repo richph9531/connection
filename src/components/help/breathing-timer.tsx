@@ -33,8 +33,14 @@ export function BreathingTimer() {
 
   const s = getTimerState(elapsed);
   const active = status === "running" || status === "paused";
-  const scale = status === "idle" || status === "done" ? 0.7 : s.phase === "out" ? 0.7 : 1;
+  const paused = status === "paused";
+  const restScale = 0.7;
+  const target = s.phase === "out" ? restScale : 1;
+  // While paused, freeze the circle at its current size instead of letting it finish the transition.
+  const frozen = s.phase === "in" ? restScale + 0.3 * s.phaseProgress : s.phase === "out" ? 1 - 0.3 * s.phaseProgress : 1;
+  const scale = status === "idle" || status === "done" ? restScale : paused ? frozen : target;
   const phaseSeconds = PHASES.find((p) => p.id === s.phase)?.seconds ?? 4;
+  const duration = paused ? 0 : active && s.phase !== "hold" ? phaseSeconds : 0.4;
 
   // Announced politely, and only when the phase (or run state) changes, never every second.
   const announcement =
@@ -55,13 +61,9 @@ export function BreathingTimer() {
         data-testid="breathing-visual"
       >
         <div
-          className="size-48 rounded-full border-2 border-primary/40 bg-chart-1/40 motion-reduce:transition-none"
-          style={{
-            transform: `scale(${scale})`,
-            transitionProperty: "transform",
-            transitionTimingFunction: "ease-in-out",
-            transitionDuration: active && s.phase !== "hold" ? `${phaseSeconds}s` : "0.4s",
-          }}
+          data-testid="breathing-circle"
+          className="size-48 rounded-full border-2 border-primary/40 bg-chart-1/40 transition-transform ease-in-out [transition-duration:var(--breath-duration)] motion-reduce:transition-none"
+          style={{ transform: `scale(${scale})`, "--breath-duration": `${duration}s` } as React.CSSProperties}
         />
       </div>
 

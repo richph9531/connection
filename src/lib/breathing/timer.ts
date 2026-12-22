@@ -58,7 +58,6 @@ export function getTimerState(elapsedMs: number): TimerState {
     }
     t -= p.seconds;
   }
-  /* c8 ignore next */
   throw new Error("unreachable");
 }
 

@@ -38,11 +38,23 @@ test("breathing timer runs, pauses, resets and meets WCAG at 375px", async ({ pa
 });
 
 test("breathing timer completes with an encouraging message", async ({ page }) => {
-  await page.clock.install();
   await page.goto("/help");
+  await page.waitForLoadState("networkidle");
+  await page.clock.install();
   await page.getByRole("button", { name: "Start" }).click();
   await page.clock.runFor(61_000);
   await expect(page.getByText("Well done — you rode out a full minute.")).toBeVisible();
   await page.getByRole("button", { name: "Go again" }).click();
   await expect(page.getByTestId("breathing-phase")).toHaveText("Breathe in");
+});
+
+test("breathing timer respects reduced motion and announces politely", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/help");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Start" }).click();
+  const circle = page.getByTestId("breathing-circle");
+  await expect(circle).toHaveCSS("transition-property", "none");
+  const live = page.locator('p[role="status"][aria-live="polite"]');
+  await expect(live).toHaveText("Breathe in");
 });
