@@ -62,7 +62,7 @@ test("a member can download their data and then delete their account", async ({ 
   await page.getByLabel("Type DELETE to confirm").fill("DELETE");
   await confirm.click();
   await expect(page).toHaveURL(/\/help\?deleted=1/);
-  await expect(page.getByRole("status")).toContainText("Your account has been deleted");
+  await expect(page.getByRole("status").filter({ hasText: "Your account has been deleted" })).toBeVisible();
   expect(countMemberRows(userId)).toBe(0);
 
   await page.goto("/account");
