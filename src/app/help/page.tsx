@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BackToApp } from "@/components/layout/back-to-app";
+import { BreathingTimer } from "@/components/help/breathing-timer";
 import { CrisisResources, EmergencyNumbers } from "@/components/account/crisis-resources";
 
 export const metadata = { title: "Get help now · Connection" };
@@ -50,6 +51,7 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
         <h2 id="urge" className="text-lg font-semibold">
           If you are struggling with an urge
         </h2>
+        <BreathingTimer />
         <ul className="list-disc space-y-2 pl-5 text-sm">
           <li>Pause and change your surroundings: stand up, step outside, go somewhere with other people.</li>
           <li>Breathe slowly: in for four, hold for four, out for six. Repeat a few times.</li>
