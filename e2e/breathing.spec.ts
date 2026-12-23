@@ -19,6 +19,10 @@ test("breathing timer runs, pauses, resets and meets WCAG at 375px", async ({ pa
   await expect(urge.getByRole("list")).toHaveCount(1);
   await expect(urge.getByRole("listitem")).toHaveCount(3);
   await expect(tip).toBeVisible();
+  await expect(tip).toHaveCSS("text-align", "left");
+  // Only the heading and the card: no guidance text sits outside the card.
+  await expect(urge.locator(":scope > *")).toHaveCount(2);
+  await expect(urge.locator(":scope > h2 + div").getByRole("listitem")).toHaveCount(3);
 
   await start.focus();
   await page.keyboard.press("Enter");
