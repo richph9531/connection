@@ -52,12 +52,6 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
           If you are struggling with an urge
         </h2>
         <BreathingTimer />
-        <ul className="list-disc space-y-2 pl-5 text-sm">
-          <li>Pause and change your surroundings: stand up, step outside, go somewhere with other people.</li>
-          <li>Breathe slowly: in for four, hold for four, out for six. Repeat a few times.</li>
-          <li>Reach out to your accountability partner, a friend or your STOP group. A short message is enough.</li>
-          <li>Urges rise and fall like a wave. You can ride this one out.</li>
-        </ul>
       </section>
 
       <section aria-labelledby="slip" className="flex flex-col gap-3">

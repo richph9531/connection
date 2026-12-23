@@ -71,7 +71,7 @@ export function BreathingTimer() {
         <p className="text-lg font-medium">Well done — you rode out a full minute.</p>
       ) : status === "idle" ? (
         <p className="text-sm text-muted-foreground">
-          Breathe in for 4, hold for 4, out for 6. We will guide you for 60 seconds.
+          Breathe in for 4, hold for 4, out for 6. We&apos;ll guide you for one minute.
         </p>
       ) : (
         <div className="flex flex-col gap-1">
@@ -132,6 +132,12 @@ export function BreathingTimer() {
           </Button>
         )}
       </div>
+
+      <ul className="w-full list-disc space-y-2 border-t pt-4 pl-5 text-left text-sm">
+        <li>Change your surroundings: step outside or be around other people.</li>
+        <li>Send a short message to your accountability partner, a friend or your STOP group.</li>
+        <li>Urges rise and fall like a wave. You can ride this one out.</li>
+      </ul>
 
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
