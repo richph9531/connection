@@ -13,6 +13,13 @@ test("breathing timer runs, pauses, resets and meets WCAG at 375px", async ({ pa
   expect(box!.height).toBeGreaterThanOrEqual(44);
   await expect(page.getByTestId("breathing-remaining")).toHaveText("1:00");
 
+  // The tips are the only list in the urge section, and they stay visible in every timer state.
+  const urge = page.getByRole("region", { name: "If you are struggling with an urge" });
+  const tip = urge.getByText("Urges rise and fall like a wave. You can ride this one out.");
+  await expect(urge.getByRole("list")).toHaveCount(1);
+  await expect(urge.getByRole("listitem")).toHaveCount(3);
+  await expect(tip).toBeVisible();
+
   await start.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("breathing-phase")).toHaveText("Breathe in");
@@ -23,7 +30,10 @@ test("breathing timer runs, pauses, resets and meets WCAG at 375px", async ({ pa
     .analyze();
   expect(violations.map((v) => v.id)).toEqual([]);
 
+  await expect(tip).toBeVisible();
+
   await page.getByRole("button", { name: "Pause" }).click();
+  await expect(tip).toBeVisible();
   const frozen = await page.getByTestId("breathing-remaining").textContent();
   await page.waitForTimeout(1500);
   await expect(page.getByTestId("breathing-remaining")).toHaveText(frozen!);
@@ -44,6 +54,7 @@ test("breathing timer completes with an encouraging message", async ({ page }) =
   await page.getByRole("button", { name: "Start" }).click();
   await page.clock.runFor(61_000);
   await expect(page.getByText("Well done — you rode out a full minute.")).toBeVisible();
+  await expect(page.getByText("Urges rise and fall like a wave. You can ride this one out.")).toBeVisible();
   await page.getByRole("button", { name: "Go again" }).click();
   await expect(page.getByTestId("breathing-phase")).toHaveText("Breathe in");
 });
